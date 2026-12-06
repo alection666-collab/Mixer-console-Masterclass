@@ -30,6 +30,7 @@
         <button class="quick-card" data-go="console"><span class="quick-icon">▦</span><b>Виртуальный пульт</b><small>Изучай секции и элементы CL5</small></button>
         <button class="quick-card" data-go="lessons"><span class="quick-icon">▶</span><b>Уроки</b><small>Пошаговое обучение</small></button>
         <button class="quick-card" data-go="reference"><span class="quick-icon">⌕</span><b>Справочник</b><small>Термины и функции</small></button>
+        <button class="quick-card" data-go="simulator"><span class="quick-icon">◉</span><b>Практический тренажёр</b><small>Собери мониторный микс на виртуальном CL5</small></button>
       </div>
       <div class="section-head"><div><div class="eyebrow">МАРШРУТ ОБУЧЕНИЯ</div><h2>Основные темы</h2></div></div>
       <div class="topic-strip" id="topicStrip"></div>
@@ -68,6 +69,11 @@
       <div class="reference-list" id="referenceList"></div>
     </section>
 
+    <section class="view" id="simulatorView">
+      <div class="page-heading"><div class="eyebrow">ПРАКТИКА НА ВИРТУАЛЬНОМ ПУЛЬТЕ</div><h1>Мониторный <em>микс</em></h1><p>Выполни задачу в режиме Sends on Fader. Меняй настройки виртуальных посылов и проверь себя.</p></div>
+      <div id="simulatorRoot"></div>
+    </section>
+
     <section class="view" id="practiceView">
       <div class="page-heading"><div class="eyebrow">ЗАКРЕПЛЕНИЕ ЗНАНИЙ</div><h1>Практика</h1><p>Проверь, насколько хорошо ты понимаешь логику работы CL5.</p></div>
       <div class="practice-card" id="practiceCard"></div>
@@ -83,5 +89,6 @@
   </nav>
   <div class="toast" id="toast"></div>
   <script src="app.js"></script>
+  <script src="simulator.js"></script>
 </body>
 </html>
