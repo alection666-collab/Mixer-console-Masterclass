@@ -7,7 +7,10 @@
  {id:'route',tag:'03 · МАРШРУТИЗАЦИЯ',title:'Проведи канал в Main L/R',desc:'Проверь каждый участок маршрута от входного канала до физических выходов.',hint:'Маршрут состоит из независимых этапов: канал → шина STEREO → выходной PATCH → физический порт. Индикатор на шине не подтверждает наличие сигнала на разъёме.',steps:['Убедись, что входной канал включён: [ON] не выключен и канал не заглушен.','Проверь назначение TO STEREO / ST L-R на входном канале.','Проверь фейдер входного канала и панораму.','Проверь мастер STEREO и отсутствие MUTE.','Проверь OUTPUT PATCH: STEREO L/R назначены на нужные физические выходы.']},
  {id:'groups',tag:'04 · ГРУППОВОЕ УПРАВЛЕНИЕ',title:'Раздели DCA и Mute Group',desc:'Выбери правильный инструмент для совместного управления уровнями и заглушением.',hint:'DCA управляет уровнями назначенных каналов, но не суммирует аудио в отдельную шину. Mute Group предназначена для совместного заглушения.',steps:['Для совместного изменения громкости вокальных микрофонов выбери DCA.','Назначь нужные каналы в выбранную DCA-группу.','Проверь, что движение DCA меняет уровни назначенных каналов.','Для одновременного заглушения выбранной группы создай Mute Group.','Проверь назначение и поведение Mute Group до использования на шоу.']}
  ];
- let active='gain';\n let state={};\n try{state=JSON.parse(localStorage.getItem('cl5-scenarios')||'{}')||{}}catch(_){state={}}\n const persist=()=>{try{localStorage.setItem('cl5-scenarios',JSON.stringify(state))}catch(_){}};
+ let active='gain';
+ let state={};
+ try{state=JSON.parse(localStorage.getItem('cl5-scenarios')||'{}')||{}}catch(_){state={}}
+ const persist=()=>{try{localStorage.setItem('cl5-scenarios',JSON.stringify(state))}catch(_){}};
  function render(){
   const s=data.find(x=>x.id===active),done=state[active]||[];
   let tabs=data.map(x=>'<button data-scenario="'+x.id+'" class="'+(active===x.id?'active':'')+'"><small>'+x.tag+'</small><b>'+x.title+'</b><span>'+(state[x.id]||[]).length+'/'+x.steps.length+' ✓</span></button>').join('');
