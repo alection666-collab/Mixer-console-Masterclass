@@ -1,16 +1,1 @@
-{
-  "id": "./",
-  "name": "Yamaha CL5 Masterclass",
-  "short_name": "CL5 Class",
-  "description": "Интерактивная академия обучения Yamaha CL5 на русском языке",
-  "lang": "ru",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
-  "orientation": "any",
-  "background_color": "#10141a",
-  "theme_color": "#11151b",
-  "icons": [
-    { "src": "./icons/cl5-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
-  ]
-}
+{"id":"./","name":"Yamaha CL5 — Помощник","short_name":"CL5 Помощник","description":"Выбери задачу на Yamaha CL5 и получи инструкцию, фото или видео.","lang":"ru","start_url":"./","scope":"./","display":"standalone","orientation":"any","background_color":"#10141a","theme_color":"#11151b","icons":[{"src":"./icons/cl5-mark.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
