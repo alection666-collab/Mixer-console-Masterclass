@@ -1,4 +1,4 @@
-const CACHE='cl5-task-helper-v9';
+const CACHE='cl5-task-helper-v10';
 const CORE=['./','./index.html','./styles.css','./app.js','./manifest.webmanifest','./icons/cl5-mark.svg'];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting()));
