@@ -8,7 +8,7 @@
 2. **Задача** — 10 типовых операций звукорежиссёра.
 3. **Формат ответа**:
    - **Из мануала** — краткая последовательность действий и ссылка на официальное справочное руководство.
-   - **Фото пульта** — встроенная страница оригинального руководства с иллюстрациями/схемами по теме и практическими ориентирами.
+   - **Фото пульта** — прямые ссылки на официальные схемы и разделы руководства Yamaha. PDF открывается отдельно, чтобы избежать проблем встроенного просмотрщика на Android.
    - **Видео с YouTube** — поиск обучающих роликов по выбранной задаче.
 
 ## Доступные задачи CL5
@@ -34,8 +34,8 @@
 
 ## Официальные материалы Yamaha
 
-- [CL5/CL3/CL1 V5.8 Reference Manual (PDF)](https://data.yamaha.com/download/files/2081830)
-- [CL5/CL3/CL1 Owner's Manual (PDF)](https://ru.yamaha.com/files/download/other_assets/7/807237/cl5_3_1_ru_om_f0.pdf)
+- [CL5/CL3/CL1 V5.8 Reference Manual (PDF)](https://usa.yamaha.com/files/download/other_assets/4/1626414/cl5_3_1_ru_rm_g0.pdf)
+- [CL5/CL3/CL1 Owner's Manual (PDF)](https://usa.yamaha.com/files/download/other_assets/7/807237/cl5_3_1_ru_om_f0.pdf)
 - [Ресурсы и обучение серии CL](https://ru.yamaha.com/ru/business/audio/products/mixers/cl-series/resources.html)
 - [Yamaha Россия — виртуальное обучение](https://ru.yamaha.com/ru/find/virtual-ydacc/)
 
