@@ -44,8 +44,8 @@
 
 ## Официальные материалы Yamaha
 
-- [CL5/CL3/CL1 V5.8 Reference Manual (PDF)](https://usa.yamaha.com/files/download/other_assets/4/1626414/cl5_3_1_ru_rm_g0.pdf)
-- [CL5/CL3/CL1 Owner's Manual (PDF)](https://usa.yamaha.com/files/download/other_assets/7/807237/cl5_3_1_ru_om_f0.pdf)
+- [CL5/CL3/CL1 V5.8 Reference Manual (PDF)](https://data.yamaha.com/files/download/other_assets/3/1227993/cl5_3_1_ru_rm_f0.pdf)
+- [CL5/CL3/CL1 Owner's Manual (PDF)](https://ru.yamaha.com/files/download/other_assets/8/326208/cl5_ru_om_b0.pdf)
 - [Ресурсы и обучение серии CL](https://ru.yamaha.com/ru/business/audio/products/mixers/cl-series/resources.html)
 - [Yamaha Россия — виртуальное обучение](https://ru.yamaha.com/ru/find/virtual-ydacc/)
 
