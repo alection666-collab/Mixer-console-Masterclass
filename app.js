@@ -41,7 +41,9 @@ const refs=[
 ["Preview","Режим предварительного просмотра/редактирования сцены без изменения текущей обработки сигнала до выхода из Preview."],
 ["Dante Patch","Сетевая маршрутизация аудио между CL5 и Dante-устройствами; требует согласованных настроек сети и патча."]
 ];
-let completed=[];\ntry{completed=JSON.parse(localStorage.getItem("cl5-completed")||"[]");if(!Array.isArray(completed))completed=[]}catch(_){completed=[]}\nlet currentLesson=1, questionIndex=0;
+let completed=[];
+try{completed=JSON.parse(localStorage.getItem("cl5-completed")||"[]");if(!Array.isArray(completed))completed=[]}catch(_){completed=[]}
+let currentLesson=1, questionIndex=0;
 const $=s=>document.querySelector(s);
 function go(name){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));const target=$("#"+name+"View");if(target)target.classList.add("active");document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.go===name));window.scrollTo(0,0)}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go)});
@@ -95,4 +97,5 @@ $("#helpBtn").onclick=()=>toast("Учебная модель CL5. Для реа�
 function toast(s){let t=$("#toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2800)}
 window.addEventListener("online",()=>$("#networkStatus").textContent="● Онлайн");window.addEventListener("offline",()=>$("#networkStatus").textContent="● Офлайн");
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-renderHome();renderLessons();renderConsole();renderRefs();renderPractice();\nif(!navigator.onLine)$("#networkStatus").textContent="● Офлайн";
+renderHome();renderLessons();renderConsole();renderRefs();renderPractice();
+if(!navigator.onLine)$("#networkStatus").textContent="● Офлайн";
