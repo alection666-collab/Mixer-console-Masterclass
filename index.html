@@ -1,98 +1,29 @@
 <!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#11151b">
-  <meta name="description" content="Интерактивная академия обучения цифровому микшерному пульту Yamaha CL5.">
-  <title>Yamaha CL5 Masterclass</title>
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" type="image/svg+xml" href="icons/cl5-mark.svg">
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-  <header class="topbar">
-    <a class="brand" href="#" aria-label="На главную"><span class="brand-mark">CL</span><span><b>YAMAHA CL5</b><small>MASTERCLASS</small></span></a>
-    <div class="top-actions"><span class="offline" id="networkStatus">● Онлайн</span><button class="icon-btn" id="helpBtn" aria-label="Справка">?</button></div>
-  </header>
-
-  <main>
-    <section class="view active" id="homeView">
-      <div class="hero">
-        <div class="eyebrow">АКАДЕМИЯ ЦИФРОВОГО ЗВУКА</div>
-        <h1>Освой <em>Yamaha CL5</em><br>от основ до концертной работы</h1>
-        <p>Интерактивные уроки, виртуальный пульт и практические задания — на русском языке.</p>
-        <button class="primary-btn" data-go="lessons">Начать обучение <span>→</span></button>
-        <div class="hero-meta"><span>01 / ОБУЧЕНИЕ</span><span>02 / ТРЕНАЖЁР</span><span>03 / СПРАВОЧНИК</span></div>
-      </div>
-      <div class="section-head"><div><div class="eyebrow">ТВОЙ ПРОГРЕСС</div><h2>Продолжить обучение</h2></div><span class="muted" id="progressLabel">0 из 12 уроков</span></div>
-      <div class="progress-track"><div id="progressBar"></div></div>
-      <div class="quick-grid">
-        <button class="quick-card" data-go="console"><span class="quick-icon">▦</span><b>Виртуальный пульт</b><small>Изучай секции и элементы CL5</small></button>
-        <button class="quick-card" data-go="lessons"><span class="quick-icon">▶</span><b>Уроки</b><small>Пошаговое обучение</small></button>
-        <button class="quick-card" data-go="reference"><span class="quick-icon">⌕</span><b>Справочник</b><small>Термины и функции</small></button>
-        <button class="quick-card" data-go="simulator"><span class="quick-icon">◉</span><b>Практический тренажёр</b><small>Собери мониторный микс на виртуальном CL5</small></button>
-      </div>
-      <div class="section-head"><div><div class="eyebrow">МАРШРУТ ОБУЧЕНИЯ</div><h2>Основные темы</h2></div></div>
-      <div class="topic-strip" id="topicStrip"></div>
-    </section>
-
-    <section class="view" id="consoleView">
-      <div class="page-heading"><div class="eyebrow">ИНТЕРАКТИВНАЯ МОДЕЛЬ</div><h1>Виртуальный <em>CL5</em></h1><p>Выбери секцию пульта, чтобы изучить её назначение. Это учебная схема, а не эмуляция DSP.</p></div>
-      <div class="console-shell">
-        <div class="console-screen"><div class="screen-top"><span>SELECTED CHANNEL</span><span>CH 01 · INPUT</span></div><div class="screen-main"><div class="screen-channel">01</div><div><b id="consoleTitle">SELECTED CHANNEL</b><small id="consoleDesc">Выбери область пульта ниже</small></div></div><div class="screen-controls"><span>GAIN</span><span>HPF</span><span>EQ</span><span>DYNAMICS</span><span>SEND</span></div></div>
-        <div class="console-body">
-          <div class="console-bank"><div class="bank-label">CHANNEL STRIP</div><div class="mini-channels" id="miniChannels"></div></div>
-          <div class="console-center"><div class="bank-label">CENTRALOGIC / TOUCH SCREEN</div><div class="touchpad">CL5<br><small>TOUCH SCREEN</small></div><div class="knob-row"><i></i><i></i><i></i><i></i><i></i></div></div>
-          <div class="console-master"><div class="bank-label">MASTER</div><div class="master-fader"></div><b>STEREO</b></div>
-        </div>
-        <div class="console-hotspots" id="consoleHotspots"></div>
-      </div>
-      <div class="section-head"><div><div class="eyebrow">ИЗУЧЕНИЕ СЕКЦИЙ</div><h2>Выбери элемент</h2></div></div>
-      <div class="console-options" id="consoleOptions"></div>
-      <div class="info-panel" id="consoleInfo"><span class="eyebrow">ПОДСКАЗКА</span><h3>Как пользоваться тренажёром</h3><p>Нажми на одну из секций. Появится описание, назначение и связанные уроки.</p></div>
-    </section>
-
-    <section class="view" id="lessonsView">
-      <div class="page-heading"><div class="eyebrow">ОБУЧЕНИЕ</div><h1>Уроки <em>CL5</em></h1><p>От знакомства с интерфейсом до настройки концертного микса.</p></div>
-      <div class="filter-row" id="levelFilters"><button class="filter active" data-level="Все">Все</button><button class="filter" data-level="Начальный">Начальный</button><button class="filter" data-level="Средний">Средний</button><button class="filter" data-level="Продвинутый">Продвинутый</button></div>
-      <div class="lesson-list" id="lessonList"></div>
-    </section>
-
-    <section class="view" id="lessonView">
-      <button class="back-btn" data-go="lessons">← Все уроки</button>
-      <div id="lessonDetail"></div>
-    </section>
-
-    <section class="view" id="referenceView">
-      <div class="page-heading"><div class="eyebrow">БЫСТРЫЙ ПОИСК</div><h1>Справочник</h1><p>Краткие объяснения терминов и функций микшерного пульта.</p></div>
-      <input class="search-input" id="referenceSearch" placeholder="Например: DCA, HPF, Sends on Fader…">
-      <div class="reference-list" id="referenceList"></div>
-    </section>
-
-    <section class="view" id="simulatorView">
-      <div class="page-heading"><div class="eyebrow">ПРАКТИКА НА ВИРТУАЛЬНОМ ПУЛЬТЕ</div><h1>Мониторный <em>микс</em></h1><p>Выполни задачу в режиме Sends on Fader. Меняй настройки виртуальных посылов и проверь себя.</p></div>
-      <div id="simulatorRoot"></div>
-      <div id="eqDynamicsRoot"></div>
-    </section>
-
-    <section class="view" id="practiceView">
-      <div class="page-heading"><div class="eyebrow">ЗАКРЕПЛЕНИЕ ЗНАНИЙ</div><h1>Практика</h1><p>Проверь, насколько хорошо ты понимаешь логику работы CL5.</p></div>
-      <div class="practice-card" id="practiceCard"></div>
-    </section>
-  </main>
-
-  <nav class="bottom-nav">
-    <button class="nav-item active" data-go="home"><span>⌂</span>Главная</button>
-    <button class="nav-item" data-go="console"><span>▦</span>Пульт</button>
-    <button class="nav-item" data-go="lessons"><span>▶</span>Уроки</button>
-    <button class="nav-item" data-go="practice"><span>✓</span>Практика</button>
-    <button class="nav-item" data-go="reference"><span>⌕</span>Справочник</button>
-  </nav>
-  <div class="toast" id="toast"></div>
-  <script src="app.js"></script>
-  <script src="simulator.js"></script>
-  <script src="scenarios.js"></script>
-  <script src="eq-dynamics.js"></script>
-</body>
-</html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#11151b"><meta name="description" content="Практический справочник по работе с Yamaha CL5: выбери задачу и способ обучения.">
+<title>CL5 — Помощник звукорежиссёра</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="icons/cl5-mark.svg"><link rel="stylesheet" href="styles.css">
+</head><body>
+<header class="topbar"><a class="brand" href="#"><span class="brand-mark">CL5</span><span><b>YAMAHA CL5</b><small>ПРАКТИЧЕСКИЙ ПОМОЩНИК</small></span></a><span class="online" id="networkStatus">● Онлайн</span></header>
+<main class="wrap">
+<section class="intro"><div class="eyebrow">БЫСТРЫЙ ДОСТУП К НУЖНОЙ ФУНКЦИИ</div><h1>Что нужно сделать<br><em>на пульте?</em></h1><p>Выбери консоль, затем задачу. Получи инструкцию из руководства, фото реального пульта или видео.</p></section>
+<section class="selector-card">
+<label for="consoleSelect">1. Выбери консоль</label>
+<select id="consoleSelect"><option value="cl5">Yamaha CL5</option></select>
+<label for="taskSelect">2. Что хочешь сделать?</label>
+<select id="taskSelect"><option value="">Выбери задачу из списка</option></select>
+<div class="task-hint" id="taskHint">Сначала выбери задачу — появятся три способа разобраться.</div>
+</section>
+<section id="answerArea" class="answer-area" hidden>
+<div class="answer-heading"><div class="eyebrow">ВЫБЕРИ ФОРМАТ ОБЪЯСНЕНИЯ</div><h2 id="selectedTaskTitle"></h2></div>
+<div class="answer-tabs" role="tablist">
+<button class="answer-tab active" data-mode="manual" role="tab" aria-selected="true"><span>01</span><b>Из мануала</b><small>Официальная инструкция</small></button>
+<button class="answer-tab" data-mode="photo" role="tab" aria-selected="false"><span>02</span><b>Фото пульта</b><small>Куда нажимать</small></button>
+<button class="answer-tab" data-mode="video" role="tab" aria-selected="false"><span>03</span><b>Видео</b><small>YouTube</small></button>
+</div>
+<article class="answer-panel" id="answerPanel"></article>
+</section>
+<footer><p>Материалы основаны на документации Yamaha. Названия экранов и кнопок могут немного отличаться в зависимости от версии прошивки.</p><a href="https://ru.yamaha.com/ru/business/audio/products/mixers/cl-series/" target="_blank" rel="noopener">Официальная страница серии CL ↗</a></footer>
+</main>
+<script src="app.js"></script></body></html>
