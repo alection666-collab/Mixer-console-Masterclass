@@ -6,7 +6,7 @@ const CONSOLE_PHOTO='https://ru.yamaha.com/ru/files/FA594699D32949AFBDFC2243FFFF
 
 const select=$('#taskSelect'), area=$('#answerArea');
 TASKS.forEach(t=>{const o=document.createElement('option');o.value=t.id;o.textContent=t.name;select.append(o)});
-const OWNER_PAGES={gain:34,stereo:58,monitor:45,eq:65,dynamics:70,dca:84,scene:95,fx:119,matrix:45,cue:135};
+const OWNER_PAGES={gain:34,stereo:58,monitor:45,eq:65,dynamics:70,dca:80,scene:95,matrix:45};
 let current=null,mode='manual';
 select.addEventListener('change',()=>{current=TASKS.find(t=>t.id===select.value)||null;if(!current){area.hidden=true;$('#taskHint').textContent='Сначала выбери задачу — появятся три способа разобраться.';return;}$('#taskHint').textContent='Задача выбрана. Теперь выбери удобный формат объяснения.';$('#selectedTaskTitle').textContent=current.name;area.hidden=false;render();area.scrollIntoView({behavior:'smooth',block:'start'});});
 document.querySelectorAll('.answer-tab').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;document.querySelectorAll('.answer-tab').forEach(x=>{const active=x===b;x.classList.toggle('active',active);x.setAttribute('aria-selected',String(active))});render()}));
