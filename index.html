@@ -7,11 +7,14 @@
 </head><body>
 <header class="topbar"><a class="brand" href="#"><span class="brand-mark">CL5</span><span><b>YAMAHA CL5</b><small>ПРАКТИЧЕСКИЙ ПОМОЩНИК</small></span></a><span class="online" id="networkStatus">● Онлайн</span></header>
 <main class="wrap">
-<section class="intro"><div class="eyebrow">БЫСТРЫЙ ДОСТУП К НУЖНОЙ ФУНКЦИИ</div><h1>Что нужно сделать<br><em>на пульте?</em></h1><p>Выбери консоль, затем задачу. Получи инструкцию из руководства, фото реального пульта или видео.</p></section>
+<section class="intro"><div class="eyebrow">БЫСТРЫЙ ДОСТУП К НУЖНОЙ ФУНКЦИИ</div><h1>Что нужно сделать<br><em>на пульте?</em></h1><p>Выбери консоль, найди задачу по названию или ключевому слову. Получи инструкцию, схему из мануала или поиск видео.</p></section>
 <section class="selector-card">
 <label for="consoleSelect">1. Выбери консоль</label>
 <select id="consoleSelect"><option value="cl5">Yamaha CL5</option></select>
-<label for="taskSelect">2. Что хочешь сделать?</label>
+<label for="taskSearch">2. Найди задачу или функцию</label>
+<input id="taskSearch" class="task-search" type="search" autocomplete="off" placeholder="Например: фантом, DCA, Dante, монитор…">
+<div class="task-count" id="taskCount" aria-live="polite">Загрузка списка задач…</div>
+<label for="taskSelect" class="select-label">Выбери подходящую задачу</label>
 <select id="taskSelect"><option value="">Выбери задачу из списка</option></select>
 <div class="task-hint" id="taskHint">Сначала выбери задачу — появятся три способа разобраться.</div>
 </section>
