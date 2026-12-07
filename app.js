@@ -76,3 +76,45 @@ function render(){
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 window.addEventListener('online',()=>$('#networkStatus').textContent='● Онлайн');
 window.addEventListener('offline',()=>$('#networkStatus').textContent='● Офлайн');
+
+
+/* ===== Accessible animated dropdown controls ===== */
+(function enhanceDropdowns(){
+ const configs=[{id:'consoleSelect',placeholder:'Выбери модель пульта'},{id:'taskSelect',placeholder:'Выбери задачу из списка'}];
+ const controls=[];
+ function build(select,placeholder){
+  const wrap=document.createElement('div');wrap.className='custom-select';
+  const trigger=document.createElement('button');trigger.type='button';trigger.className='custom-select-trigger';trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');
+  const value=document.createElement('span');value.className='custom-select-value';
+  const caret=document.createElement('span');caret.className='custom-select-caret';caret.setAttribute('aria-hidden','true');caret.textContent='⌄';
+  trigger.append(value,caret);
+  const menu=document.createElement('div');menu.className='custom-select-menu';menu.setAttribute('role','listbox');
+  wrap.append(trigger,menu);select.insertAdjacentElement('afterend',wrap);select.classList.add('native-select-hidden');
+  const api={select,wrap,trigger,value,menu,placeholder};
+  function close(){wrap.classList.remove('is-open');trigger.setAttribute('aria-expanded','false')}
+  function open(){controls.forEach(c=>{if(c!==api){c.wrap.classList.remove('is-open');c.trigger.setAttribute('aria-expanded','false')}});wrap.classList.add('is-open');trigger.setAttribute('aria-expanded','true')}
+  function draw(){
+   const selected=select.options[select.selectedIndex];
+   value.textContent=selected&&selected.value?selected.textContent:placeholder;
+   menu.innerHTML='';
+   [...select.options].forEach(opt=>{
+    if(opt.disabled)return;
+    const b=document.createElement('button');b.type='button';b.className='custom-option';b.setAttribute('role','option');b.setAttribute('aria-selected',String(opt.value===select.value));b.textContent=opt.textContent;
+    b.addEventListener('click',()=>{select.value=opt.value;select.dispatchEvent(new Event('change',{bubbles:true}));draw();close();trigger.focus()});
+    menu.append(b);
+   });
+   if(!menu.children.length){const empty=document.createElement('div');empty.className='custom-option';empty.textContent='Нет подходящих вариантов';menu.append(empty)}
+  }
+  trigger.addEventListener('click',()=>wrap.classList.contains('is-open')?close():open());
+  trigger.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='Enter'||e.key===' '){e.preventDefault();open();menu.querySelector('.custom-option')?.focus()}});
+  menu.addEventListener('keydown',e=>{const items=[...menu.querySelectorAll('button.custom-option')],i=items.indexOf(document.activeElement);if(e.key==='Escape'){close();trigger.focus()}else if(e.key==='ArrowDown'){e.preventDefault();items[Math.min(i+1,items.length-1)]?.focus()}else if(e.key==='ArrowUp'){e.preventDefault();if(i<=0){trigger.focus();close()}else items[i-1]?.focus()}});
+  select.addEventListener('change',draw);
+  new MutationObserver(draw).observe(select,{childList:true,subtree:true,attributes:true});
+  draw();controls.push(api);return api;
+ }
+ configs.forEach(c=>{const el=document.getElementById(c.id);if(el)build(el,c.placeholder)});
+ document.addEventListener('click',e=>{controls.forEach(c=>{if(!c.wrap.contains(e.target)){c.wrap.classList.remove('is-open');c.trigger.setAttribute('aria-expanded','false')}})});
+ const task=controls.find(c=>c.select.id==='taskSelect');
+ const search=document.getElementById('taskSearch');
+ if(task&&search){search.addEventListener('focus',()=>{task.wrap.classList.remove('is-open');task.trigger.setAttribute('aria-expanded','false')});}
+})();
