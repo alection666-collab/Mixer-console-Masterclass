@@ -1,13 +1,14 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#11151b"><meta name="description" content="Практический справочник по работе с Yamaha CL5: выбери задачу и способ обучения.">
-<title>CL5 — Помощник звукорежиссёра</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="icons/cl5-mark.svg"><link rel="stylesheet" href="styles.css">
+<meta name="theme-color" content="#090e16"><meta name="description" content="CONSOLE IQ — профессиональный помощник звукорежиссёра. Практические инструкции по работе с цифровыми микшерными консолями.">
+<meta name="application-name" content="CONSOLE IQ">
+<title>CONSOLE IQ — Pro Audio Engineer Assistant</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="icons/console-iq-mark.svg"><link rel="apple-touch-icon" href="icons/console-iq-mark.svg"><link rel="stylesheet" href="styles.css">
 </head><body>
-<header class="topbar"><a class="brand" href="#"><span class="brand-mark">CL5</span><span><b>YAMAHA CL5</b><small>ПРАКТИЧЕСКИЙ ПОМОЩНИК</small></span></a><span class="online" id="networkStatus">● Онлайн</span></header>
+<header class="topbar"><a class="brand" href="#" aria-label="CONSOLE IQ — главная"><img class="brand-mark brand-logo" src="icons/console-iq-mark.svg" alt=""><span class="brand-copy"><b>CONSOLE <i>IQ</i></b><small>PRO AUDIO ENGINEER ASSISTANT</small></span></a><span class="online" id="networkStatus">● Онлайн</span></header>
 <main class="wrap">
-<section class="intro"><div class="eyebrow">БЫСТРЫЙ ДОСТУП К НУЖНОЙ ФУНКЦИИ</div><h1>Что нужно сделать<br><em>на пульте?</em></h1><p>Выбери консоль и найди нужную функцию. Получи понятную инструкцию или открой обучающее видео.</p></section>
+<section class="intro"><div class="eyebrow"><span class="eyebrow-line"></span> PRO AUDIO KNOWLEDGE SYSTEM</div><h1>Точная настройка.<br><em>Уверенный звук.</em></h1><p>Профессиональный помощник звукорежиссёра. Выбери консоль, найди нужную функцию и получи понятную пошаговую инструкцию или обучающее видео.</p><div class="intro-signature"><span class="signal-dot"></span> CONSOLE IQ <span class="signature-divider">/</span> LIVE SOUND TOOLKIT</div></section>
 <section class="selector-card">
 <label for="consoleSelect">1. Выбери консоль</label>
 <select id="consoleSelect"><option value="cl5">Yamaha CL5</option></select>
@@ -16,17 +17,16 @@
 <div class="task-count" id="taskCount" aria-live="polite">Загрузка списка задач…</div>
 <label for="taskSelect" class="select-label">Выбери подходящую задачу</label>
 <select id="taskSelect"><option value="">Выбери задачу из списка</option></select>
-<div class="task-hint" id="taskHint">Сначала выбери задачу — появятся три способа разобраться.</div>
+<div class="task-hint" id="taskHint">Сначала выбери задачу — появятся способы разобраться.</div>
 </section>
 <section id="answerArea" class="answer-area" hidden>
 <div class="answer-heading"><div class="eyebrow">ВЫБЕРИ ФОРМАТ ОБЪЯСНЕНИЯ</div><h2 id="selectedTaskTitle"></h2></div>
 <div class="answer-tabs" role="tablist">
 <button type="button" class="answer-tab active" data-mode="manual" role="tab" aria-selected="true"><span>01</span><b>Из мануала</b><small>Официальная инструкция</small></button>
-
-<button class="answer-tab" data-mode="video" role="tab" aria-selected="false"><span>03</span><b>Видео</b><small>YouTube</small></button>
+<button class="answer-tab" type="button" data-mode="video" role="tab" aria-selected="false"><span>02</span><b>Видео</b><small>YouTube</small></button>
 </div>
 <article class="answer-panel" id="answerPanel"></article>
 </section>
-<footer><div class="app-version">ВЕРСИЯ 1.1.9 · 07.12.2026</div><p>Материалы основаны на документации Yamaha. Названия экранов и кнопок могут немного отличаться в зависимости от версии прошивки.</p><a href="https://ru.yamaha.com/ru/business/audio/products/mixers/cl-series/" target="_blank" rel="noopener">Официальная страница серии CL ↗</a></footer>
+<footer><div class="footer-brand"><img src="icons/console-iq-mark.svg" alt=""><span><b>CONSOLE IQ</b><small>PRO AUDIO ENGINEER ASSISTANT</small></span></div><div class="app-version">ВЕРСИЯ 1.2.0 · 07.12.2026</div><p>База инструкций сейчас включает Yamaha CL5. Поддержка других производителей и моделей будет добавляться отдельно. Названия экранов и кнопок могут отличаться в зависимости от версии прошивки.</p><a href="https://ru.yamaha.com/ru/business/audio/products/mixers/cl-series/" target="_blank" rel="noopener">Официальная страница серии CL ↗</a></footer>
 </main>
 <script src="app.js"></script></body></html>
