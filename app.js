@@ -79,12 +79,24 @@ function ownerPageForTask(task){
  return 40;
 }
 const ownerManualUrl=task=>'./manuals/cl5_ru_om_e0.pdf#page='+ownerPageForTask(task);
+// Русское руководство X32 (PDF, 68 страниц). Страницы привязаны к разделам оглавления.
+const X32_MANUAL_URL='https://muzcentre.ru/download/pdf/BEHRINGER%20X32%20Rack%20инструкция.pdf';
+const X32_PAGES={
+ 'x32-gain':28,'x32-phantom':28,'x32-stereo':28,
+ 'x32-monitor':30,'x32-bus':31,'x32-subgroup':31,
+ 'x32-eq':13,'x32-dynamics':13,'x32-dca':31,'x32-mute':31,
+ 'x32-scene':35,'x32-fx':29,'x32-routing-in':49,'x32-routing-out':49,
+ 'x32-aes50':32,'x32-talkback':30,'x32-usb':35,'x32-name':15,
+ 'x32-polarity':13,'x32-matrix':34,'x32-troubleshoot':28
+};
+const x32ManualPage=task=>X32_PAGES[task.id]||42;
+const x32ManualUrl=task=>X32_MANUAL_URL+'#page='+x32ManualPage(task);
 select.addEventListener('change',()=>{current=TASKS.find(t=>t.id===select.value)||null;if(!current){area.hidden=true;$('#taskHint').textContent='Сначала выбери задачу — появятся три способа разобраться.';return;}$('#taskHint').textContent='Задача выбрана. Теперь выбери удобный формат объяснения.';$('#selectedTaskTitle').textContent=current.name;area.hidden=false;render();area.scrollIntoView({behavior:'smooth',block:'start'});});
 document.addEventListener('click',event=>{const b=event.target.closest('.answer-tab');if(!b)return;event.preventDefault();if(!current){$('#taskHint').textContent='Сначала выбери задачу — затем открой нужный формат.';return;}mode=b.dataset.mode;document.querySelectorAll('.answer-tab').forEach(x=>{const active=x===b;x.classList.toggle('active',active);x.setAttribute('aria-selected',String(active))});area.hidden=false;render();});
 function render(){
  const p=$('#answerPanel');
  if(mode==='manual'){
-  const manualLinks=activeConsole==='x32'?'<a class="action-link" href="'+current.manualUrl+'" target="_blank" rel="noopener">Открыть руководство Behringer X32 (PDF) ↗</a>':'<a class="action-link" href="'+MANUAL+'" target="_blank" rel="noopener">Открыть справочное руководство Yamaha CL5 (PDF) ↗</a><a class="secondary-link" target="_blank" rel="noopener" href="'+ownerManualUrl(current)+'">Открыть нужный раздел руководства — стр. '+ownerPageForTask(current)+' ↗</a>';
+  const manualLinks=activeConsole==='x32'?'<a class="action-link" href="'+x32ManualUrl(current)+'" target="_blank" rel="noopener">Открыть русский мануал X32 — стр. '+x32ManualPage(current)+' ↗</a><a class="secondary-link" href="'+X32_MANUAL_URL+'" target="_blank" rel="noopener">Открыть руководство X32 с первой страницы ↗</a>':'<a class="action-link" href="'+MANUAL+'" target="_blank" rel="noopener">Открыть справочное руководство Yamaha CL5 (PDF) ↗</a><a class="secondary-link" target="_blank" rel="noopener" href="'+ownerManualUrl(current)+'">Открыть нужный раздел руководства — стр. '+ownerPageForTask(current)+' ↗</a>';
   p.innerHTML='<div class="panel-kicker">РУКОВОДСТВО И ПОШАГОВАЯ ИНСТРУКЦИЯ</div><h3>Как выполнить задачу</h3><p class="muted">Раздел руководства: <b>'+current.manual+'</b>. Ниже — последовательность действий для выбранной задачи.</p><ol>'+current.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol><div class="link-row">'+manualLinks+'</div><p class="note">Сверяй критичные настройки с руководством именно своей модели и версии прошивки. Перед изменением маршрутизации проверяй физические выходы и уровень системы.</p>';
  }else{
   const q=encodeURIComponent((activeConsole==='x32'?'Behringer X32 ':'Yamaha CL5 ')+current.video);
