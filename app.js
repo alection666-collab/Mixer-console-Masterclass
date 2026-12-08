@@ -73,14 +73,24 @@ consoleSelect.addEventListener('change',()=>{
 // Иллюстрации извлекаются из PDF в GitHub Actions в assets/manual/cl5/.
 // Иллюстрации показываются как снимок соответствующей страницы PDF: так изображение
 // гарантированно совпадает с номером страницы и не зависит от порядка внутренних image-xref.
-const CL5_PAGE_IMAGES=new Set([11,12,14,21,30,31,32,35,36,37,38,41,42,43,44,45,46,47,48,49,50,52]);
+const CL5_PAGE_IMAGES=new Set(Array.from({length:44},(_,i)=>i+11));
 const OWNER_PAGES={
- gain:37,stereo:38,monitor:30,eq:42,dynamics:42,dca:46,scene:48,fx:43,
- cue:14,phantom:41,name:21,patchin:41,patchout:46,prepost:30,stereolink:46,
- pan:38,mute:11,safemute:46,dcaassign:46,fadercal:52,undo:14,
- usbrec:49,usbplay:49,osc:48,talkback:47,cuechannel:11,monitorlevel:14,
- fxinsert:45,fxreturn:44,geq:43,rack:43,directout:45,file:50,
- userknob:14,display:35,dante:31,rio:41,wordclock:36,oscillator:48
+ // Прямые пошаговые разделы и схемы руководства пользователя Yamaha CL5.
+ gain:37,stereo:38,monitor:44,eq:42,dynamics:42,dca:46,scene:48,fx:43,
+ cue:14,phantom:41,name:21,patchin:41,patchout:46,prepost:44,stereolink:46,
+ pan:38,mute:11,safemute:46,dcaassign:46,fadercal:52,
+ usbrec:49,usbplay:49,osc:48,talkback:16,cuechannel:14,monitorlevel:14,
+ fxinsert:45,fxreturn:44,geq:42,rack:43,directout:45,file:50,
+ userknob:14,display:35,dante:31,rio:41,wordclock:36,oscillator:48,
+ matrix:44,mixbus:44,stereobus:38,outputprocessing:42,
+ sceneprotect:48,sceneedit:48,fade:48,undo:27,
+ safe:48,userkey:15,meter:15,brightness:35,metering:15,
+ stagemix:8,editor:7,gaincomp:37,channelcopy:26,channellibrary:23,
+ eqlibrary:23,dynamicslibrary:23,bussetup:44,
+ networkip:31,networkports:31,danteclock:36,dantepatch:41,
+ rioheadamp:41,customfader:47,channelclear:26,
+ troubleshootnosignal:53,troubleshootclip:54,troubleshoothum:54,
+ usbfile:49,loadfile:50,userpreferences:35,talkbackassign:47
 };
 function ownerPageForTask(task){
  const id=String(task.id||'').toLowerCase();
