@@ -116,3 +116,6 @@ footer .app-version{grid-column:2;grid-row:1;margin:0}footer p,footer>a{grid-col
 }
 
 .manual-page-full-link{display:inline-flex;align-items:center;margin-top:10px;padding:8px 11px;border:1px solid #536b83;border-radius:9px;color:#dce8f5;text-decoration:none;font-size:11px;font-weight:700;background:#182636}
+
+/* Some extracted Yamaha CL5 FX screenshots are stored upside down in the source PNGs. */
+.manual-figure img.manual-image-rotated{transform:rotate(180deg)}
