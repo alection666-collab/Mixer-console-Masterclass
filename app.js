@@ -20,24 +20,90 @@ const CONSOLE_TOP='https://usa.yamaha.com/files/photoviewer_mixer_CL5_overhead_t
 
 const select=$('#taskSelect'), area=$('#answerArea'), searchInput=$('#taskSearch'), taskCount=$('#taskCount');
 let current=null,mode='manual';
-function normalizeText(value){return String(value||'').toLocaleLowerCase('ru').replace(/ё/g,'е').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();}
+function normalizeText(value){return String(value||'').toLocaleLowerCase('ru').replace(/ё/g,'е').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim().replace(/\\s+/g,' ');}
 function taskHaystack(t){return normalizeText([t.name,t.manual,t.keywords,t.video,...t.steps].join(' '));}
+function editDistance(a,b){
+ if(Math.abs(a.length-b.length)>1)return 2;
+ let prev=Array.from({length:b.length+1},(_,i)=>i);
+ for(let i=1;i<=a.length;i++){
+  const row=[i];let min=i;
+  for(let j=1;j<=b.length;j++){const v=Math.min(row[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));row[j]=v;min=Math.min(min,v);}
+  if(min>1)return 2;prev=row;
+ }
+ return prev[b.length];
+}
+const suggestionBox=document.createElement('div');
+suggestionBox.className='task-suggestions';
+suggestionBox.id='taskSuggestions';
+suggestionBox.setAttribute('role','listbox');
+suggestionBox.hidden=true;
+searchInput.insertAdjacentElement('afterend',suggestionBox);
+let suggestionItems=[],activeSuggestion=-1;
+function rankTask(t,query,tokens){
+ const name=normalizeText(t.name),manual=normalizeText(t.manual),keys=normalizeText(t.keywords),hay=taskHaystack(t);
+ if(!query)return 0;
+ let score=0;
+ if(name===query)score+=120;
+ else if(name.startsWith(query))score+=90;
+ else if(name.includes(query))score+=70;
+ if(manual.includes(query))score+=38;
+ if(keys.includes(query))score+=48;
+ for(const token of tokens){
+  if(name.split(' ').some(w=>w.startsWith(token)))score+=22;
+  else if(name.includes(token))score+=15;
+  else if(keys.includes(token))score+=18;
+  else if(manual.includes(token))score+=12;
+  else if(hay.includes(token))score+=5;
+  else if(token.length>=4){
+   const words=hay.split(' ');
+   if(words.some(w=>w.length>=4&&editDistance(token,w)<=1))score+=3;
+   else return -1;
+  }else return -1;
+ }
+ return score;
+}
+function chooseTask(id){
+ const task=TASKS.find(t=>t.id===id);if(!task)return;
+ current=task;select.value=id;
+ if(![...select.options].some(o=>o.value===id)){const o=document.createElement('option');o.value=id;o.textContent=task.name;select.append(o);select.value=id;}
+ suggestionBox.hidden=true;searchInput.value=task.name;
+ taskCount.textContent='Выбрана задача из '+TASKS.length;
+ $('#taskHint').textContent='Задача выбрана. Теперь выбери удобный формат объяснения.';
+ $('#selectedTaskTitle').textContent=current.name;area.hidden=false;render();
+ area.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function paintSuggestions(items){
+ suggestionItems=items.slice(0,7);activeSuggestion=-1;
+ if(!suggestionItems.length){suggestionBox.innerHTML='';suggestionBox.hidden=true;return;}
+ suggestionBox.innerHTML=suggestionItems.map((t,i)=>'<button type="button" class="task-suggestion" role="option" aria-selected="false" data-task-id="'+t.id+'"><span>'+t.name+'</span><small>'+t.manual+'</small></button>').join('');
+ suggestionBox.hidden=false;
+}
 function refreshTaskOptions(){
- const query=normalizeText(searchInput.value);
- const tokens=query.split(/\s+/).filter(Boolean);
- const filtered=TASKS.filter(t=>{const hay=taskHaystack(t);return tokens.every(token=>hay.includes(token));});
+ const query=normalizeText(searchInput.value),tokens=query.split(' ').filter(Boolean);
+ const ranked=TASKS.map(t=>({task:t,score:rankTask(t,query,tokens)})).filter(x=>x.score>=0).sort((a,b)=>b.score-a.score||a.task.name.localeCompare(b.task.name,'ru'));
+ const filtered=ranked.map(x=>x.task);
  const previous=select.value;
  select.innerHTML='<option value="">'+(query?'Выбери задачу из найденных':'Выбери задачу из списка')+'</option>';
  filtered.forEach(t=>{const o=document.createElement('option');o.value=t.id;o.textContent=t.name;select.append(o)});
  if(filtered.some(t=>t.id===previous))select.value=previous;
  else {select.value='';current=null;area.hidden=true;}
  taskCount.textContent=query?('Найдено: '+filtered.length+' из '+TASKS.length):('Всего задач: '+TASKS.length);
- if(query&&filtered.length===0)$('#taskHint').textContent='Ничего не найдено. Попробуй другое слово: например «фантом», «сцена», «Dante», «монитор».';
- else if(query)$('#taskHint').textContent='Найдено задач: '+filtered.length+'. Выбери нужную в списке ниже.';
- else $('#taskHint').textContent='Можно искать по названию, кнопке, функции или ключевому слову.';
+ paintSuggestions(query?filtered:[]);
+ if(query&&filtered.length===0)$('#taskHint').textContent='Совпадений нет. Попробуй другое название, функцию или термин из мануала.';
+ else if(query)$('#taskHint').textContent='Подходящие задачи — в подсказках. Нажми на вариант или выбери его из списка.';
+ else $('#taskHint').textContent='Вводи запрос по-русски или по-английски: название, кнопку, функцию или действие.';
 }
 refreshTaskOptions();
 searchInput.addEventListener('input',refreshTaskOptions);
+suggestionBox.addEventListener('click',event=>{const b=event.target.closest('[data-task-id]');if(b)chooseTask(b.dataset.taskId);});
+searchInput.addEventListener('keydown',event=>{
+ if(suggestionBox.hidden||!suggestionItems.length)return;
+ if(event.key==='ArrowDown'||event.key==='ArrowUp'){
+  event.preventDefault();activeSuggestion=(activeSuggestion+(event.key==='ArrowDown'?1:-1)+suggestionItems.length)%suggestionItems.length;
+  [...suggestionBox.querySelectorAll('.task-suggestion')].forEach((b,i)=>{b.classList.toggle('active',i===activeSuggestion);b.setAttribute('aria-selected',String(i===activeSuggestion));});
+ }else if(event.key==='Enter'&&activeSuggestion>=0){event.preventDefault();chooseTask(suggestionItems[activeSuggestion].id);}
+ else if(event.key==='Escape'){suggestionBox.hidden=true;}
+});
 const consoleSelect=$('#consoleSelect');
 consoleSelect.addEventListener('change',()=>{
  activeConsole=consoleSelect.value;
@@ -46,6 +112,7 @@ consoleSelect.addEventListener('change',()=>{
  select.value='';
  current=null;
  area.hidden=true;
+ suggestionBox.hidden=true;
  refreshTaskOptions();
  $('#taskHint').textContent=activeConsole==='x32'?'База Behringer X32: выбери задачу или найди её через поиск.':'База Yamaha CL5: выбери задачу или найди её через поиск.';
 });
