@@ -20,8 +20,67 @@ const CONSOLE_TOP='https://usa.yamaha.com/files/photoviewer_mixer_CL5_overhead_t
 
 const select=$('#taskSelect'), area=$('#answerArea'), searchInput=$('#taskSearch'), taskCount=$('#taskCount');
 let current=null,mode='manual';
-function normalizeText(value){return String(value||'').toLocaleLowerCase('ru').replace(/ё/g,'е').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim().replace(/\\s+/g,' ');}
-function taskHaystack(t){return normalizeText([t.name,t.manual,t.keywords,t.video,...t.steps].join(' '));}
+const TASK_SEARCH_ALIASES={
+ gain:'усиление гейн предусилитель предусиление микрофон входной уровень входной сигнал чувствительность ha headamp preamp input gain',
+ stereo:'стерео мастер главные выходы main lr l r левый правый панорама баланс подать сигнал',
+ dante:'данте рио rio сеть сетевой устройство stagebox стейджбокс цифровая змейка',
+ wordclock:'вордклок синхронизация частота тактирование clock sync',
+ patchin:'патч вход входы назначить источник маршрутизация входного сигнала',
+ phantom:'фантом фантомное питание плюс 48в 48v микрофон конденсаторный питание',
+ eq:'эквалайзер эквализация частоты тембр параметрик полосы фильтр',
+ dynamics:'динамика компрессор компрессия гейт экспандер порог атака релиз',
+ geq:'графический эквалайзер графика полосы geq',
+ fx:'эффекты эффект процессор реверберация дилэй delay reverb rack',
+ premium:'премиум рэк rack вставить процессор эффект модуль premium rack',
+ insert:'инсерт вставка вставить внешний процессор insert direct out',
+ patchout:'патч выход выходы назначить порт маршрутизация',
+ stereolink:'связать каналы линк link стереопара',
+ dca:'дца группа громкость группа управления',
+ customfader:'пользовательский банк слой фейдеры custom fader',
+ talkback:'токбэк микрофон режиссера связь объявление',
+ oscillator:'осциллятор генератор тон сигнал тестовый сигнал',
+ scene:'сцена сохранить загрузить вызов память сцен scene memory',
+ usbrec:'usb запись рекордер записать флешка накопитель',
+ usbplay:'usb воспроизведение проиграть файл флешка',
+ file:'файл сохранить загрузить экспорт импорт',
+ initialize:'инициализация сброс сбросить заводские настройки',
+ defaultscene:'сцена по умолчанию дефолтная стартовая',
+ fadercal:'калибровка фейдера фейдер мотор калибровать',
+ channelname:'имя название канала переименовать подпись',
+ libraryrecall:'библиотека загрузить пресет recall библиотечный',
+ librarystore:'библиотека сохранить пресет store',
+ libraryclear:'библиотека очистить удалить пресет',
+ eqreset:'сброс эквалайзера default',
+ geqflat:'flat ровная характеристика сброс графического эквалайзера',
+ copypaste:'копировать вставить копия paste copy',
+ compare:'сравнить сравнение состояние compare',
+ selectedchannel:'выбранный канал селект канал экран',
+ centralogic:'централоджик centralogic блок управления',
+ centralogiclock:'заблокировать centralogic блокировка',
+ sends:'send отправка посылы посыл послать мониторные посылы sends on fader',
+ monitor:'монитор наушники cue контроль прослушивание',
+ helpfile:'справка помощь help подсказка',
+ brightness:'яркость экран дисплей подсветка',
+ datetime:'дата время часы календарь',
+ danteconfig:'настройка данте dante конфигурация',
+ dantechain:'цепочка последовательно daisy chain каскад',
+ dantestar:'звезда резервирование redundant primary secondary',
+ audioio:'аудио вход выход аналоговый цифровой разъем',
+ cardinstall:'карта расширения установка слот yg dai ygdai',
+ userknobs:'пользовательские ручки регуляторы назначить knobs',
+ userkeys:'пользовательские кнопки назначить keys',
+ sceneundo:'отмена сцены undo отменить последнее',
+ scenepreview:'предпросмотр сцены preview предварительный просмотр',
+ patchrioout:'rio выход назначение портов',
+ sceneprotect:'защита сцены защитить запрет перезаписи',
+ troubleshoot:'неисправность проблема нет сигнала диагностика устранение',
+ midicheck:'midi миди управление',
+ networkcheck:'сеть подключение приложение сеть не видит',
+ gaincomp:'компенсация усиления gain compensation',
+ usbhelp:'справка usb помощь'
+};
+function normalizeText(value){return String(value||'').toLocaleLowerCase('ru').replace(/ё/g,'е').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');}
+function taskHaystack(t){return normalizeText([t.name,t.manual,t.keywords,t.video,TASK_SEARCH_ALIASES[t.id],...t.steps].join(' '));}
 function editDistance(a,b){
  if(Math.abs(a.length-b.length)>1)return 2;
  let prev=Array.from({length:b.length+1},(_,i)=>i);
@@ -43,25 +102,21 @@ searchInput.parentNode.insertBefore(searchWrap,searchInput);
 searchWrap.append(searchInput,suggestionBox);
 let suggestionItems=[],activeSuggestion=-1;
 function rankTask(t,query,tokens){
- const name=normalizeText(t.name),manual=normalizeText(t.manual),keys=normalizeText(t.keywords),hay=taskHaystack(t);
+ const name=normalizeText(t.name),manual=normalizeText(t.manual),keys=normalizeText(TASK_SEARCH_ALIASES[t.id]),hay=taskHaystack(t);
  if(!query)return 0;
  let score=0;
- if(name===query)score+=120;
- else if(name.startsWith(query))score+=90;
- else if(name.includes(query))score+=70;
- if(manual.includes(query))score+=38;
- if(keys.includes(query))score+=48;
+ if(name===query)score+=140;
+ else if(name.startsWith(query))score+=100;
+ else if(name.includes(query))score+=80;
+ if(manual.includes(query))score+=42;
+ if(keys.includes(query))score+=65;
  for(const token of tokens){
-  if(name.split(' ').some(w=>w.startsWith(token)))score+=22;
-  else if(name.includes(token))score+=15;
-  else if(keys.includes(token))score+=18;
-  else if(manual.includes(token))score+=12;
-  else if(hay.includes(token))score+=5;
-  else if(token.length>=4){
-   const words=hay.split(' ');
-   if(words.some(w=>w.length>=4&&editDistance(token,w)<=1))score+=3;
-   else return -1;
-  }else return -1;
+  const words=hay.split(' ');
+  if(words.some(w=>w===token))score+=28;
+  else if(words.some(w=>w.startsWith(token)||token.startsWith(w)&&w.length>=3))score+=20;
+  else if(hay.includes(token))score+=12;
+  else if(token.length>=4&&words.some(w=>w.length>=4&&editDistance(token,w)<=1))score+=5;
+  else return -1;
  }
  return score;
 }
