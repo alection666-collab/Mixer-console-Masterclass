@@ -119,3 +119,13 @@ footer .app-version{grid-column:2;grid-row:1;margin:0}footer p,footer>a{grid-col
 
 /* Some extracted Yamaha CL5 FX screenshots are stored upside down in the source PNGs. */
 .manual-figure img.manual-image-rotated{transform:rotate(180deg)}
+
+/* Russian-aware live task suggestions */
+.task-suggestions{position:relative;z-index:20;margin-top:6px;border:1px solid #536b83;border-radius:12px;overflow:hidden;background:linear-gradient(155deg,#26394d,#111d2a);box-shadow:0 12px 28px #0008}
+.task-suggestions[hidden]{display:none}
+.task-suggestion{display:flex;width:100%;flex-direction:column;align-items:flex-start;gap:3px;padding:11px 13px;border:0;border-bottom:1px solid #ffffff12;background:transparent;color:#edf3fa;text-align:left;cursor:pointer;font:inherit}
+.task-suggestion:last-child{border-bottom:0}
+.task-suggestion span{font-size:13px;font-weight:700}
+.task-suggestion small{font-size:10px;color:#9eafc2;line-height:1.35}
+.task-suggestion:hover,.task-suggestion.active{background:#ff59681c;box-shadow:inset 3px 0 #ff6572}
+.task-search{width:100%}
