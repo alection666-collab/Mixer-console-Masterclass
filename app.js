@@ -137,30 +137,12 @@ document.addEventListener('click',event=>{const b=event.target.closest('.answer-
 function render(){
  const p=$('#answerPanel');
  if(mode==='manual'){
-  const manualLinks=activeConsole==='x32'?'<a class="action-link" href="'+x32ManualUrl(current)+'" target="_blank" rel="noopener">Открыть русский мануал X32 — стр. '+x32ManualPage(current)+' ↗</a><a class="secondary-link" href="'+X32_MANUAL_URL+'" target="_blank" rel="noopener">Открыть руководство X32 с первой страницы ↗</a>':'<a class="action-link" href="'+MANUAL+'" target="_blank" rel="noopener">Открыть справочное руководство Yamaha CL5 (PDF) ↗</a>'+(ownerPageForTask(current)!==null?'<a class="secondary-link" target="_blank" rel="noopener" href="'+ownerManualUrl(current)+'">Открыть подтверждённую страницу руководства — стр. '+ownerPageForTask(current)+' ↗</a>':'<span class="secondary-link">Точная страница в руководстве пользователя не подтверждена</span>');
   const manualPage=activeConsole==='x32'?x32ManualPage(current):ownerPageForTask(current);
-  const hasManualPage=activeConsole==='x32'||manualPage!==null;
-  const TASK_FIGURES={
-   gain:[['p37-2.png','Регулятор усиления входного канала (GAIN)']],
-   phantom:[['p41-3.png','Фантомное питание +48V — включено'],['p41-4.png','Фантомное питание +48V — выключено']],
-   eq:[['p42-2.png','Окно настройки HPF / EQ']],
-   eqreset:[['p42-2.png','Окно HPF / EQ и кнопка DEFAULT']],
-   dynamics:[['p42-3.png','Окно настройки DYNAMICS']],
-   geq:[['p43-2.png','Полосы графического эквалайзера GEQ']],
-   fx:[['p43-3.png','Слоты и эффекты в RACK'],['p43-4.png','Библиотека типов эффектов']],
-   premium:[['p44-2.png','Выбор модуля PREMIUM RACK'],['p44-3.png','Назначение входного сигнала и канала']],
-   insert:[['p45-2.png','Маршрутизация INSERT 1 и INSERT 2'],['p45-3.png','Включение и расположение INSERT']],
-   customfader:[['p47-2.png','Пользовательский банк фейдеров'],['p47-3.png','Назначение каналов на банк']],
-   talkback:[['p47-4.png','Вход Talkback и фантомное питание']],
-   oscillator:[['p48-1.png','Режимы и параметры осциллятора']],
-   usbrec:[['p49-2.png','Входы рекордера USB']],
-   usbplay:[['p49-3.png','Назначение USB Playback на выходы'],['p49-4.png','Список аудиофайлов USB']],
-   file:[['p50-2.png','Браузер файлов и накопителей'],['p50-3.png','Выбор типа сохраняемых данных']]
-  };
-  const figures=activeConsole==='cl5'?(TASK_FIGURES[current.id]||[]):[];
-  const figureMarkup=figures.length?'<div class="manual-figure-grid">'+figures.map(([file,label])=>'<a class="manual-figure manual-figure-detail" href="./assets/manual/cl5/'+file+'" target="_blank" rel="noopener"><img class="'+(['p43-3.png','p43-4.png'].includes(file)?'manual-image-rotated':'')+'" src="./assets/manual/cl5/'+file+'" loading="lazy" alt="'+label+'"><span>'+label+' · открыть крупно ↗</span></a>').join('')+'</div>':'';
-  const inlineManual=activeConsole==='x32'?'':figures.length?'<section class="manual-figures"><div class="manual-figures-heading"><b>Иллюстрации именно к задаче «'+current.name+'»</b><span>Руководство Yamaha CL5</span></div>'+figureMarkup+'</section>':'<div class="manual-figure-empty">Отдельная иллюстрация именно для этой задачи не выделена. Чтобы не показывать посторонние элементы с соседних разделов, изображение не подставляется. Нужная страница: PDF, стр. '+manualPage+'.</div>';
-  p.innerHTML='<div class="panel-kicker">РУКОВОДСТВО И ПОШАГОВАЯ ИНСТРУКЦИЯ</div><h3>Как выполнить задачу</h3><p class="muted">Раздел руководства: <b>'+current.manual+'</b>. Ниже — последовательность действий.</p><ol>'+current.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol>'+inlineManual+'<div class="link-row">'+manualLinks+'</div><p class="note">Сверяй критичные настройки с руководством именно своей модели и версии прошивки. Перед изменением маршрутизации проверяй физические выходы и уровень системы.</p>';
+  const manualBase=activeConsole==='x32'?X32_MANUAL_URL:OWNER_MANUAL;
+  const manualUrl=activeConsole==='x32'?x32ManualUrl(current):ownerManualUrl(current);
+  const manualLinks='<a class="action-link" href="'+manualBase+'" target="_blank" rel="noopener">Открыть полный PDF мануала ↗</a>'+(manualPage!==null?'<a class="secondary-link" href="'+manualUrl+'" target="_blank" rel="noopener">Открыть PDF сразу на нужной странице — стр. '+manualPage+' ↗</a>':'<span class="secondary-link">Для этой задачи номер страницы не подтверждён — открой общий PDF.</span>');
+
+  p.innerHTML='<div class="panel-kicker">РУКОВОДСТВО И ПОШАГОВАЯ ИНСТРУКЦИЯ</div><h3>Как выполнить задачу</h3><p class="muted">Раздел руководства: <b>'+current.manual+'</b>. Ниже — последовательность действий.</p><ol>'+current.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol><div class="link-row">'+manualLinks+'</div><p class="note">Сверяй критичные настройки с руководством именно своей модели и версии прошивки. Перед изменением маршрутизации проверяй физические выходы и уровень системы.</p>';
  }else{
   const query=(activeConsole==='x32'?'Behringer X32 ':'Yamaha CL5 ')+current.video;
   const q=encodeURIComponent(query);
