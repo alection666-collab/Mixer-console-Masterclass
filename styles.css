@@ -129,3 +129,11 @@ footer .app-version{grid-column:2;grid-row:1;margin:0}footer p,footer>a{grid-col
 .task-suggestion small{font-size:10px;color:#9eafc2;line-height:1.35}
 .task-suggestion:hover,.task-suggestion.active{background:#ff59681c;box-shadow:inset 3px 0 #ff6572}
 .task-search{width:100%}
+
+/* Keep the autocomplete popup above the task selector and every section below it. */
+.selector-card{position:relative;z-index:60;overflow:visible}
+.task-search-wrap{position:relative;z-index:80;width:100%;margin:0 0 7px}
+.task-search-wrap .task-search{display:block;margin:0}
+.task-suggestions{position:absolute;z-index:9999;top:calc(100% + 7px);left:0;right:0;margin:0;max-height:min(56vh,420px);overflow-y:auto;overscroll-behavior:contain}
+.custom-select,.custom-select.is-open{z-index:3}
+.answer-area{position:relative;z-index:1}
