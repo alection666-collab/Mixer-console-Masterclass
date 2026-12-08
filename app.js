@@ -71,38 +71,25 @@ consoleSelect.addEventListener('change',()=>{
  $('#taskHint').textContent=activeConsole==='x32'?'База Behringer X32: выбери задачу или найди её через поиск.':'База Yamaha CL5: выбери задачу или найди её через поиск.';
 });
 // Иллюстрации извлекаются из PDF в GitHub Actions в assets/manual/cl5/.
-const CL5_ILLUSTRATIONS={
-37:[{src:'./assets/manual/cl5/p37-1.png',alt:'Экран настройки аналогового усиления HA'},{src:'./assets/manual/cl5/p37-2.png',alt:'Экран настройки усиления HA в Centralogic'}],
-38:[{src:'./assets/manual/cl5/p38-1.png',alt:'Передача входного канала на шину STEREO'},{src:'./assets/manual/cl5/p38-2.png',alt:'Экран панорамирования и баланса'}],
-41:[{src:'./assets/manual/cl5/p41-1.png',alt:'Экран подключения входного порта Dante'},{src:'./assets/manual/cl5/p41-2.png',alt:'Экран выбора входного порта'},{src:'./assets/manual/cl5/p41-3.png',alt:'Экран патчинга входов'},{src:'./assets/manual/cl5/p41-4.png',alt:'Экран настройки входных каналов'}],
-42:[{src:'./assets/manual/cl5/p42-1.png',alt:'Экран эквалайзера Yamaha CL5'},{src:'./assets/manual/cl5/p42-2.png',alt:'Экран настройки EQ и динамической обработки'},{src:'./assets/manual/cl5/p42-3.png',alt:'Экран компрессора'}],
-43:[{src:'./assets/manual/cl5/p43-1.png',alt:'Экран эффектов Yamaha CL5'},{src:'./assets/manual/cl5/p43-2.png',alt:'Настройка стойки эффектов'},{src:'./assets/manual/cl5/p43-3.png',alt:'Экран параметров эффекта'},{src:'./assets/manual/cl5/p43-4.png',alt:'Экран назначения эффекта'}],
-44:[{src:'./assets/manual/cl5/p44-1.png',alt:'Экран Sends on Fader'},{src:'./assets/manual/cl5/p44-2.png',alt:'Выбор выходной шины и посыла'},{src:'./assets/manual/cl5/p44-3.png',alt:'Экран настройки эффектов'}],
-45:[{src:'./assets/manual/cl5/p45-1.png',alt:'Экран вставки процессора'},{src:'./assets/manual/cl5/p45-2.png',alt:'Настройки подключения и патчинга'},{src:'./assets/manual/cl5/p45-3.png',alt:'Экран выходного подключения'}],
-47:[{src:'./assets/manual/cl5/p47-1.png',alt:'Настройка пользовательского банка фейдеров'},{src:'./assets/manual/cl5/p47-2.png',alt:'Назначение каналов в пользовательский банк'},{src:'./assets/manual/cl5/p47-3.png',alt:'Экран назначения фейдеров'},{src:'./assets/manual/cl5/p47-4.png',alt:'Пользовательские настройки фейдеров'}],
-48:[{src:'./assets/manual/cl5/p48-1.png',alt:'Маршрутизация осциллятора'},{src:'./assets/manual/cl5/p48-2.png',alt:'Настройки генератора сигнала'}],
-49:[{src:'./assets/manual/cl5/p49-1.png',alt:'Экран рекордера USB'},{src:'./assets/manual/cl5/p49-2.png',alt:'Запись аудио на USB'},{src:'./assets/manual/cl5/p49-3.png',alt:'Экран воспроизведения USB'},{src:'./assets/manual/cl5/p49-4.png',alt:'Управление воспроизведением USB'}],
-50:[{src:'./assets/manual/cl5/p50-1.png',alt:'Сохранение настроек консоли'},{src:'./assets/manual/cl5/p50-2.png',alt:'Окно SAVE/LOAD'},{src:'./assets/manual/cl5/p50-3.png',alt:'Выбор файла настроек'}]
+// Иллюстрации показываются как снимок соответствующей страницы PDF: так изображение
+// гарантированно совпадает с номером страницы и не зависит от порядка внутренних image-xref.
+const CL5_PAGE_IMAGES=new Set([11,12,14,21,30,31,32,35,36,37,38,41,42,43,44,45,46,47,48,49,50,52]);
+const OWNER_PAGES={
+ gain:37,stereo:38,monitor:30,eq:42,dynamics:42,dca:46,scene:48,fx:43,
+ cue:14,phantom:41,name:21,patchin:41,patchout:46,prepost:30,stereolink:46,
+ pan:38,mute:11,safemute:46,dcaassign:46,fadercal:52,undo:14,
+ usbrec:49,usbplay:49,osc:48,talkback:47,cuechannel:11,monitorlevel:14,
+ fxinsert:45,fxreturn:44,geq:43,rack:43,directout:45,file:50,
+ userknob:14,display:35,dante:31,rio:41,wordclock:36,oscillator:48
 };
-// Номера страниц PDF сверены с оглавлением русского руководства CL5/CL3/CL1.
-const OWNER_PAGES={subgroup:45,gain:37,phantom:37,polarity:41,delay:41,name:21,patchin:45,patchout:45,stereo:38,stereolink:46,eq:42,dynamics:42,dca:46,scene:48,fx:43,matrix:42,monitor:47,mixbus:42,prepost:42,cue:47,talkbackassign:47,usb:49,record:49,playback:49,oscillator:48,network:31,dante:31,rio:31,clock:36,wordclock:36,firmware:7,brightness:35,userpreferences:35,metering:28,troubleshooting:53,nosignal:53,clipping:53,hum:53,fader:47,library:23,copy:26,clear:26,initialize:26,calibration:52};
 function ownerPageForTask(task){
  const id=String(task.id||'').toLowerCase();
- if(OWNER_PAGES[id])return OWNER_PAGES[id];
- if(/scene|recall|store|preview/.test(id))return 48;
- if(/usb|record|playback|flash/.test(id))return 49;
- if(/dante|rio|network|ip|ethernet|port/.test(id))return 31;
- if(/clock|sync/.test(id))return 36;
- if(/talkback|cue|monitor|customfader|faderbank/.test(id))return 47;
- if(/group|dca|mute|link|stereo/.test(id))return 46;
- if(/patch|routing|route|connect/.test(id))return 45;
- if(/eq|hpf|filter|compress|gate|dynamics|gain|phantom|polarity|delay/.test(id))return 42;
- if(/fx|effect|reverb/.test(id))return 43;
- if(/trouble|signal|clip|noise|hum/.test(id))return 53;
- if(/bright|display|preference|date|time/.test(id))return 35;
- return 40;
+ return Object.prototype.hasOwnProperty.call(OWNER_PAGES,id)?OWNER_PAGES[id]:null;
 }
-const ownerManualUrl=task=>'./manuals/cl5_ru_om_e0.pdf#page='+ownerPageForTask(task);
+const ownerManualUrl=task=>{
+ const page=ownerPageForTask(task);
+ return page?'./manuals/cl5_ru_om_e0.pdf#page='+page:'./manuals/cl5_ru_om_e0.pdf';
+};
 // Русское руководство X32 (PDF, 68 страниц). Страницы привязаны к разделам оглавления.
 const X32_MANUAL_URL='https://muzcentre.ru/download/pdf/BEHRINGER%20X32%20Rack%20инструкция.pdf';
 const X32_PAGES={
@@ -120,10 +107,10 @@ document.addEventListener('click',event=>{const b=event.target.closest('.answer-
 function render(){
  const p=$('#answerPanel');
  if(mode==='manual'){
-  const manualLinks=activeConsole==='x32'?'<a class="action-link" href="'+x32ManualUrl(current)+'" target="_blank" rel="noopener">Открыть русский мануал X32 — стр. '+x32ManualPage(current)+' ↗</a><a class="secondary-link" href="'+X32_MANUAL_URL+'" target="_blank" rel="noopener">Открыть руководство X32 с первой страницы ↗</a>':'<a class="action-link" href="'+MANUAL+'" target="_blank" rel="noopener">Открыть справочное руководство Yamaha CL5 (PDF) ↗</a><a class="secondary-link" target="_blank" rel="noopener" href="'+ownerManualUrl(current)+'">Открыть нужный раздел руководства — стр. '+ownerPageForTask(current)+' ↗</a>';
+  const manualLinks=activeConsole==='x32'?'<a class="action-link" href="'+x32ManualUrl(current)+'" target="_blank" rel="noopener">Открыть русский мануал X32 — стр. '+x32ManualPage(current)+' ↗</a><a class="secondary-link" href="'+X32_MANUAL_URL+'" target="_blank" rel="noopener">Открыть руководство X32 с первой страницы ↗</a>':'<a class="action-link" href="'+MANUAL+'" target="_blank" rel="noopener">Открыть справочное руководство Yamaha CL5 (PDF) ↗</a>'+(ownerPageForTask(current)!==null?'<a class="secondary-link" target="_blank" rel="noopener" href="'+ownerManualUrl(current)+'">Открыть подтверждённую страницу руководства — стр. '+ownerPageForTask(current)+' ↗</a>':'<span class="secondary-link">Точная страница в руководстве пользователя не подтверждена</span>');
   const manualPage=activeConsole==='x32'?x32ManualPage(current):ownerPageForTask(current);
-  const pageIllustrations=activeConsole==='x32'?[]:(CL5_ILLUSTRATIONS[manualPage]||[]);
-  const inlineManual=activeConsole==='x32'?'':pageIllustrations.length?'<section class="manual-figures"><div class="manual-figures-heading"><b>Иллюстрации из руководства Yamaha CL5</b><span>Печатная страница '+manualPage+'</span></div><div class="manual-figure-grid">'+pageIllustrations.map((fig,n)=>'<a class="manual-figure" href="'+fig.src+'" target="_blank" rel="noopener"><img src="'+fig.src+'" loading="lazy" alt="'+fig.alt+'"><span>Иллюстрация '+(n+1)+' · стр. '+manualPage+'</span></a>').join('')+'</div><p class="note">Это оригинальные изображения, извлечённые из загруженного руководства Yamaha CL5.</p></section>':'<div class="manual-figure-empty">Для этой задачи отдельная иллюстрация пока не извлечена. Открой страницу '+manualPage+' оригинального PDF.</div>';
+  const hasManualPage=activeConsole==='x32'||manualPage!==null;
+  const inlineManual=activeConsole==='x32'?'':manualPage!==null&&CL5_PAGE_IMAGES.has(manualPage)?'<section class="manual-figures"><div class="manual-figures-heading"><b>Страница оригинального руководства Yamaha CL5</b><span>PDF, стр. '+manualPage+'</span></div><div class="manual-figure-grid"><a class="manual-figure" href="./assets/manual/cl5/page-'+manualPage+'.png" target="_blank" rel="noopener"><img src="./assets/manual/cl5/page-'+manualPage+'.png" loading="lazy" alt="Полная страница '+manualPage+' оригинального руководства Yamaha CL5"><span>Открыть страницу '+manualPage+' целиком ↗</span></a></div><p class="note">Показана целая страница руководства, а не отдельно извлечённый фрагмент: содержание изображения точно соответствует указанному номеру PDF.</p></section>':'<div class="manual-figure-empty">В загруженном руководстве пользователя нет подтверждённой страницы с пошаговым описанием этой задачи. Случайная страница или чужая иллюстрация не подставляется.</div>';
   p.innerHTML='<div class="panel-kicker">РУКОВОДСТВО И ПОШАГОВАЯ ИНСТРУКЦИЯ</div><h3>Как выполнить задачу</h3><p class="muted">Раздел руководства: <b>'+current.manual+'</b>. Ниже — последовательность действий.</p><ol>'+current.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol>'+inlineManual+'<div class="link-row">'+manualLinks+'</div><p class="note">Сверяй критичные настройки с руководством именно своей модели и версии прошивки. Перед изменением маршрутизации проверяй физические выходы и уровень системы.</p>';
  }else{
   const query=(activeConsole==='x32'?'Behringer X32 ':'Yamaha CL5 ')+current.video;
