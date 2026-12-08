@@ -1,4 +1,4 @@
-const CACHE='console-iq-v28';
+const CACHE='console-iq-v29';
 const CORE=['./','./index.html','./styles.css','./app.js','./manifest.webmanifest','./icons/console-iq-mark.svg','./manuals/cl5_ru_om_e0.pdf'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));});
