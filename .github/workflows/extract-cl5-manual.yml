@@ -23,4 +23,8 @@ jobs:
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add assets/manual/cl5
-          git diff --cached --quiet || (git commit -m "Extract original illustrations from Yamaha CL5 manual" && git push)
+          if ! git diff --cached --quiet; then
+            git commit -m "Render exact pages from Yamaha CL5 manual"
+            git pull --rebase origin main
+            git push
+          fi
