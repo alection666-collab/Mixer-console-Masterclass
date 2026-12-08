@@ -1,0 +1,26 @@
+name: Extract CL5 manual illustrations
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'manuals/cl5_ru_om_e0.pdf'
+      - '.github/workflows/extract-cl5-manual.yml'
+      - 'scripts/extract_cl5_manual.py'
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pymupdf pillow
+      - run: python scripts/extract_cl5_manual.py
+      - name: Commit extracted illustrations
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add assets/manual/cl5
+          git diff --cached --quiet || (git commit -m "Extract original illustrations from Yamaha CL5 manual" && git push)
