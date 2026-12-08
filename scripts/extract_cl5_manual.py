@@ -10,9 +10,7 @@ for page,refs in PAGES.items():
     p=doc[page-1]
     for idx,xref in enumerate(refs,1):
         data=doc.extract_image(xref)
-        ext=data['ext']
-        path=f'{OUT}/p{page}-{idx}.{ext}'
-        with open(path,'wb') as f:f.write(data['image'])
-        # Normalize uncommon image formats to PNG for browser compatibility.
-        if ext not in ('png','jpg','jpeg'):
-            im=Image.open(path).convert('RGB'); path2=f'{OUT}/p{page}-{idx}.png'; im.save(path2); os.remove(path)
+        path=f'{OUT}/p{page}-{idx}.png'
+        import io
+        im=Image.open(io.BytesIO(data['image'])).convert('RGBA')
+        im.save(path,format='PNG',optimize=True)
