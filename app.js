@@ -37,7 +37,10 @@ suggestionBox.className='task-suggestions';
 suggestionBox.id='taskSuggestions';
 suggestionBox.setAttribute('role','listbox');
 suggestionBox.hidden=true;
-searchInput.insertAdjacentElement('afterend',suggestionBox);
+const searchWrap=document.createElement('div');
+searchWrap.className='task-search-wrap';
+searchInput.parentNode.insertBefore(searchWrap,searchInput);
+searchWrap.append(searchInput,suggestionBox);
 let suggestionItems=[],activeSuggestion=-1;
 function rankTask(t,query,tokens){
  const name=normalizeText(t.name),manual=normalizeText(t.manual),keys=normalizeText(t.keywords),hay=taskHaystack(t);
