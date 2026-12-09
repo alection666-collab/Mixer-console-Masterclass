@@ -180,3 +180,8 @@ footer .app-version{grid-column:2;grid-row:1;margin:0}footer p,footer>a{grid-col
 .manual-pdf-loading{padding:24px;text-align:center;color:#e5edf6;font-size:13px}
 body.manual-viewer-open{overflow:hidden}
 @media(max-width:600px){.manual-viewer{padding:0}.manual-viewer-card{border:0;border-radius:0}.manual-viewer-top{padding:8px 12px}.manual-viewer-search{padding:10px}.manual-viewer-search .manual-search-row{flex-direction:row}.manual-viewer-search .manual-search-row button{height:46px;padding:0 14px}.manual-viewer-search .manual-search-results{max-height:90px}.manual-pdf-scroll{padding:8px}.manual-pdf-page{padding:4px;margin-bottom:10px}}
+
+/* PDF search match markers */
+.manual-pdf-canvas-wrap{position:relative;display:block;max-width:100%}
+.manual-red-underline{position:absolute;height:3px;min-width:5px;background:#ed1c24;border-radius:3px;box-shadow:0 0 2px #8b0000;pointer-events:none;z-index:5}
+.manual-search-result.is-active{border-color:#ff5964;background:#30232a;box-shadow:inset 3px 0 #f04452}
