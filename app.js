@@ -351,7 +351,7 @@ let manualPageObserver=null;
 function showManualViewer(url){
  const viewer=document.getElementById('manualViewer');
  const path=(url||currentManualPath()).split('#')[0];
- const pageMatch=(url||'').match(/#page=(\\d+)/);
+ const pageMatch=(url||'').match(/#page=(\d+)/);
  const firstPage=pageMatch?Number(pageMatch[1]):1;
  viewer.hidden=false;document.body.classList.add('manual-viewer-open');
  document.getElementById('manualPdfScroll').innerHTML='<div class="manual-pdf-loading">Загружаю страницы мануала…</div>';
