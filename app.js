@@ -255,18 +255,21 @@ const ownerManualUrl=task=>{
 // Русское руководство X32 (PDF, 68 страниц). Страницы привязаны к разделам оглавления.
 const X32_MANUAL_URL='./manuals/x32%20manual.pdf';
 const X32_PAGES=Object.fromEntries(X32_TASKS.map(task=>[task.id,{pages:task.pages||[],status:task.manualStatus||'not_documented',note:task.manualNote||''}]));
-const x32ManualUrl=page=>X32_MANUAL_URL+'#page='+page;
+const x32ManualPage=task=>task.page;
+const x32ManualUrl=task=>X32_MANUAL_URL+'#page='+x32ManualPage(task);
 select.addEventListener('change',()=>{current=TASKS.find(t=>t.id===select.value)||null;if(!current){area.hidden=true;$('#taskHint').textContent='Сначала выбери задачу — появятся три способа разобраться.';return;}$('#taskHint').textContent='Задача выбрана. Теперь выбери удобный формат объяснения.';$('#selectedTaskTitle').textContent=current.name;area.hidden=false;render();area.scrollIntoView({behavior:'smooth',block:'start'});});
 document.addEventListener('click',event=>{const b=event.target.closest('.answer-tab');if(!b)return;event.preventDefault();if(!current){$('#taskHint').textContent='Сначала выбери задачу — затем открой нужный формат.';return;}mode=b.dataset.mode;document.querySelectorAll('.answer-tab').forEach(x=>{const active=x===b;x.classList.toggle('active',active);x.setAttribute('aria-selected',String(active))});area.hidden=false;render();});
 function render(){
  const p=$('#answerPanel');
  if(mode==='manual'){
   const manualPage=activeConsole==='x32'?x32ManualPage(current):ownerPageForTask(current);
+  const x32Ref=activeConsole==='x32'?X32_PAGES[current.id]:null;
+  const sourceNote=x32Ref?'<p class="note"><b>'+({confirmed:'Соответствует руководству',partial:'Частично подтверждается руководством',practice:'Практический алгоритм по нескольким разделам',not_documented:'Не описано в этом руководстве'}[x32Ref.status]||'Проверка источника')+'.</b> '+x32Ref.note+'</p>':'';
   const manualBase=activeConsole==='x32'?X32_MANUAL_URL:OWNER_MANUAL;
   const manualUrl=activeConsole==='x32'?x32ManualUrl(current):ownerManualUrl(current);
   const manualLinks='<a class="action-link" href="'+manualBase+'" target="_blank" rel="noopener">Открыть полный PDF мануала ↗</a>'+(manualPage!==null?'<a class="secondary-link" href="'+manualUrl+'" target="_blank" rel="noopener">Открыть PDF сразу на нужной странице — стр. '+manualPage+' ↗</a>':'<span class="secondary-link">Для этой задачи номер страницы не подтверждён — открой общий PDF.</span>');
 
-  p.innerHTML='<div class="panel-kicker">РУКОВОДСТВО И ПОШАГОВАЯ ИНСТРУКЦИЯ</div><h3>Как выполнить задачу</h3><p class="muted">Раздел руководства: <b>'+current.manual+'</b>. Ниже — последовательность действий.</p><ol>'+current.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol><div class="link-row">'+manualLinks+'</div><p class="note">Сверяй критичные настройки с руководством именно своей модели и версии прошивки. Перед изменением маршрутизации проверяй физические выходы и уровень системы.</p>';
+  p.innerHTML='<div class="panel-kicker">РУКОВОДСТВО И ПОШАГОВАЯ ИНСТРУКЦИЯ</div><h3>Как выполнить задачу</h3><p class="muted">Раздел руководства: <b>'+current.manual+'</b>. Ниже — последовательность действий.</p>'+sourceNote+'<ol>'+current.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol><div class="link-row">'+manualLinks+'</div><p class="note">Сверяй критичные настройки с руководством именно своей модели и версии прошивки. Перед изменением маршрутизации проверяй физические выходы и уровень системы.</p>';
  }else{
   const query=(activeConsole==='x32'?'Behringer X32 ':'Yamaha CL5 ')+current.video;
   const q=encodeURIComponent(query);
