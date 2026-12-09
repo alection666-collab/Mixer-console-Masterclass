@@ -329,6 +329,7 @@ async function runManualTextSearch(){
   if(!matches.length){status.textContent='Совпадений не найдено. Попробуй другое слово или более короткую фразу.';return;}
   status.textContent='Найдено совпадений: '+matches.length+'. Нажми на результат, чтобы открыть соответствующую страницу PDF.';
   results.innerHTML=matches.slice(0,80).map((m,i)=>'<button type="button" class="manual-search-result" data-manual-page="'+m.page+'"><b>Страница '+m.page+' · '+m.count+' совп.</b><span>'+escapeManualHtml(m.snippet)+'</span></button>').join('');
+  refreshManualHighlights().catch(()=>{});
  }catch(error){status.textContent=error.message||'Ошибка поиска по PDF.';}
  finally{button.disabled=false;}
 }
@@ -382,6 +383,17 @@ async function renderManualDocument(path,firstPage){
  }catch(error){
   scroll.innerHTML='<div class="manual-pdf-loading">Не удалось открыть PDF: '+escapeManualHtml(error.message||'ошибка загрузки')+'</div>';
   status.textContent='Проверь подключение к интернету и доступность файла мануала.';
+ }
+}
+async function refreshManualHighlights(){
+ const boxes=[...document.querySelectorAll('.manual-pdf-page[data-rendered="1"]')];
+ if(!boxes.length||!manualActiveQuery)return;
+ const pdf=await getManualPdfDocument(currentManualPath());
+ for(const box of boxes){
+  const wrap=box.querySelector('.manual-pdf-canvas-wrap');if(!wrap)continue;
+  const page=await pdf.getPage(Number(box.dataset.page)),base=page.getViewport({scale:1});
+  const scale=wrap.clientWidth/base.width,viewport=page.getViewport({scale});
+  await applyManualHighlights(page,viewport,wrap,manualActiveQuery);
  }
 }
 async function applyManualHighlights(page,viewport,wrap,query){
