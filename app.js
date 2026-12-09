@@ -265,7 +265,7 @@ function render(){
   const manualUrl=activeConsole==='x32'?x32ManualUrl(current):ownerManualUrl(current);
   const manualLinks='<a class="action-link manual-open-link" href="'+manualBase+'" target="_blank" rel="noopener">Открыть полный PDF мануала ↗</a>'+(manualPage!==null?'<a class="secondary-link manual-open-link" href="'+manualUrl+'" target="_blank" rel="noopener">Открыть PDF сразу на нужной странице — стр. '+manualPage+' ↗</a>':'<span class="secondary-link">Для этой задачи номер страницы не подтверждён — открой общий PDF.</span>' )+extraX32Links;
 
-  const searchPanel='<section class="manual-search-box"><button type="button" class="manual-open-search" id="manualOpenSearch">Открыть мануал с поиском</button><p class="manual-search-status">Мануал откроется во встроенном окне приложения. Поиск будет расположен над страницами PDF.</p></section>';
+  const searchPanel='<section class="manual-search-box"><button type="button" class="manual-open-search" id="manualOpenSearch">Открыть мануал</button><p class="manual-search-status">Поиск по словам и фразам появится сверху открытого документа.</p></section>';
   p.innerHTML='<div class="panel-kicker">РУКОВОДСТВО И ПОШАГОВАЯ ИНСТРУКЦИЯ</div><h3>Как выполнить задачу</h3><p class="muted">Раздел руководства: <b>'+current.manual+'</b>. Ниже — последовательность действий.</p>'+searchPanel+sourceNote+'<ol>'+current.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol><div class="link-row">'+manualLinks+'</div><p class="note">Сверяй критичные настройки с руководством именно своей модели и версии прошивки. Перед изменением маршрутизации проверяй физические выходы и уровень системы.</p>';
  }else{
   const query=(activeConsole==='x32'?'Behringer X32 ':'Yamaha CL5 ')+current.video;
@@ -334,19 +334,75 @@ async function runManualTextSearch(){
  }catch(error){status.textContent=error.message||'Ошибка поиска по PDF.';}
  finally{button.disabled=false;}
 }
-// In-app PDF viewer: search controls stay visible above the opened manual.
-const manualViewerMarkup='<div class="manual-viewer" id="manualViewer" hidden><div class="manual-viewer-card"><div class="manual-viewer-top"><b>МАНУАЛ · CONSOLE IQ</b><button type="button" id="manualViewerClose" aria-label="Закрыть">✕</button></div><div class="manual-viewer-search"><div class="manual-search-title">ПОИСК ПО ТЕКСТУ МАНУАЛА</div><div class="manual-search-row"><input id="manualTextSearch" type="search" placeholder="Слово или фраза: Routing, DCA, +48V…" autocomplete="off"><button type="button" id="manualTextSearchBtn">Найти</button></div><div id="manualSearchStatus" class="manual-search-status">Введите запрос для поиска по всем страницам PDF.</div><div id="manualSearchResults" class="manual-search-results" aria-live="polite"></div></div><iframe id="manualPdfFrame" title="Руководство пользователя" src="about:blank"></iframe></div></div>';
-document.body.insertAdjacentHTML('beforeend',manualViewerMarkup);
+// Integrated PDF.js manual viewer: search toolbar and PDF pages are one continuous view.
+let manualPdfDocumentPromise=null,manualPdfDocumentPath='';
+async function getManualPdfDocument(path){
+ if(manualPdfDocumentPath!==path){manualPdfDocumentPath=path;manualPdfDocumentPromise=null;}
+ if(!manualPdfDocumentPromise){
+  manualPdfDocumentPromise=loadPdfJs().then(pdfjs=>pdfjs.getDocument({url:path}).promise).catch(error=>{manualPdfDocumentPromise=null;throw error;});
+ }
+ return manualPdfDocumentPromise;
+}
+let manualPageObserver=null;
 function showManualViewer(url){
- const viewer=document.getElementById('manualViewer'),frame=document.getElementById('manualPdfFrame');
+ const viewer=document.getElementById('manualViewer');
+ const path=(url||currentManualPath()).split('#')[0];
+ const pageMatch=(url||'').match(/#page=(\\d+)/);
+ const firstPage=pageMatch?Number(pageMatch[1]):1;
  viewer.hidden=false;document.body.classList.add('manual-viewer-open');
- frame.src=url||currentManualPath();
- const status=document.getElementById('manualSearchStatus');
- if(status)status.textContent='Введите запрос для поиска по всем страницам PDF.';
+ document.getElementById('manualPdfScroll').innerHTML='<div class="manual-pdf-loading">Загружаю страницы мануала…</div>';
+ document.getElementById('manualSearchResults').innerHTML='';
+ document.getElementById('manualTextSearch').value='';
+ document.getElementById('manualSearchStatus').textContent='Введите слово или фразу для поиска по всему открытому мануалу.';
+ renderManualDocument(path,firstPage);
+}
+async function renderManualDocument(path,firstPage){
+ const scroll=document.getElementById('manualPdfScroll'),status=document.getElementById('manualSearchStatus');
+ try{
+  const pdf=await getManualPdfDocument(path);
+  if(document.getElementById('manualViewer').hidden)return;
+  scroll.innerHTML='';
+  const fragment=document.createDocumentFragment();
+  for(let n=1;n<=pdf.numPages;n++){
+   const pageBox=document.createElement('section');
+   pageBox.className='manual-pdf-page';pageBox.id='manual-pdf-page-'+n;pageBox.dataset.page=n;
+   pageBox.innerHTML='<div class="manual-pdf-page-label">СТРАНИЦА '+n+'</div><div class="manual-pdf-page-content"></div>';
+   fragment.appendChild(pageBox);
+  }
+  scroll.appendChild(fragment);
+  if(manualPageObserver)manualPageObserver.disconnect();
+  manualPageObserver=new IntersectionObserver(entries=>{
+   entries.forEach(entry=>{if(entry.isIntersecting){manualPageObserver.unobserve(entry.target);renderManualPage(pdf,entry.target);}});
+  },{root:scroll,rootMargin:'700px 0px'});
+  scroll.querySelectorAll('.manual-pdf-page').forEach(box=>manualPageObserver.observe(box));
+  status.textContent='Мануал открыт. Страниц: '+pdf.numPages+'. Поиск доступен сверху.';
+  if(firstPage>1){const target=document.getElementById('manual-pdf-page-'+firstPage);if(target)target.scrollIntoView({block:'start'});}
+ }catch(error){
+  scroll.innerHTML='<div class="manual-pdf-loading">Не удалось открыть PDF: '+escapeManualHtml(error.message||'ошибка загрузки')+'</div>';
+  status.textContent='Проверь подключение к интернету и доступность файла мануала.';
+ }
+}
+async function renderManualPage(pdf,box){
+ if(box.dataset.rendered==='1')return;
+ box.dataset.rendered='1';
+ const pageNumber=Number(box.dataset.page);
+ try{
+  const page=await pdf.getPage(pageNumber),base=page.getViewport({scale:1});
+  const scroll=document.getElementById('manualPdfScroll');
+  const scale=Math.min(1.6,Math.max(.55,(scroll.clientWidth-28)/base.width));
+  const viewport=page.getViewport({scale});
+  const canvas=document.createElement('canvas'),context=canvas.getContext('2d');
+  const ratio=Math.min(window.devicePixelRatio||1,2);
+  canvas.width=Math.floor(viewport.width*ratio);canvas.height=Math.floor(viewport.height*ratio);
+  canvas.style.width=viewport.width+'px';canvas.style.height=viewport.height+'px';
+  box.querySelector('.manual-pdf-page-content').appendChild(canvas);
+  await page.render({canvasContext:context,viewport, transform:ratio===1?null:[ratio,0,0,ratio,0,0]}).promise;
+ }catch(error){box.querySelector('.manual-pdf-page-content').textContent='Не удалось отобразить страницу '+pageNumber;}
 }
 function closeManualViewer(){
  document.getElementById('manualViewer').hidden=true;
- document.getElementById('manualPdfFrame').src='about:blank';
+ document.getElementById('manualPdfScroll').innerHTML='';
+ if(manualPageObserver)manualPageObserver.disconnect();
  document.body.classList.remove('manual-viewer-open');
 }
 document.addEventListener('click',event=>{
@@ -357,7 +413,11 @@ document.addEventListener('click',event=>{
  if(event.target.closest('#manualViewerClose')){closeManualViewer();return;}
  if(event.target.closest('#manualTextSearchBtn')){runManualTextSearch();return;}
  const result=event.target.closest('.manual-search-result');
- if(result){document.getElementById('manualPdfFrame').src=currentManualPath()+'#page='+result.dataset.manualPage;return;}
+ if(result){
+  const target=document.getElementById('manual-pdf-page-'+result.dataset.manualPage);
+  if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+  return;
+ }
 });
 document.addEventListener('keydown',event=>{if(event.target&&event.target.id==='manualTextSearch'&&event.key==='Enter'){event.preventDefault();runManualTextSearch();}});
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
