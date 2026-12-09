@@ -334,6 +334,10 @@ async function runManualTextSearch(){
  }catch(error){status.textContent=error.message||'Ошибка поиска по PDF.';}
  finally{button.disabled=false;}
 }
+// The search toolbar is part of the same PDF document view, directly above its pages.
+const manualViewerMarkup='<div class="manual-viewer" id="manualViewer" hidden><div class="manual-viewer-card"><div class="manual-viewer-top"><b>МАНУАЛ · CONSOLE IQ</b><button type="button" id="manualViewerClose" aria-label="Закрыть">✕</button></div><div class="manual-viewer-search"><div class="manual-search-title">ПОИСК ПО ТЕКСТУ МАНУАЛА</div><div class="manual-search-row"><input id="manualTextSearch" type="search" placeholder="Введи слово или фразу: Routing, DCA, +48V…" autocomplete="off"><button type="button" id="manualTextSearchBtn">Найти</button></div><div id="manualSearchStatus" class="manual-search-status">Поиск по словам и фразам во всём открытом мануале.</div><div id="manualSearchResults" class="manual-search-results" aria-live="polite"></div></div><div id="manualPdfScroll" class="manual-pdf-scroll" aria-label="Страницы руководства"></div></div></div>';
+document.body.insertAdjacentHTML('beforeend',manualViewerMarkup);
+
 // Integrated PDF.js manual viewer: search toolbar and PDF pages are one continuous view.
 let manualPdfDocumentPromise=null,manualPdfDocumentPath='';
 async function getManualPdfDocument(path){
