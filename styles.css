@@ -161,3 +161,6 @@ footer .app-version{grid-column:2;grid-row:1;margin:0}footer p,footer>a{grid-col
 .manual-search-result b{font-size:11px;color:#ff9298}
 .manual-search-result span{font-size:12px;line-height:1.45}
 @media(max-width:540px){.manual-search-box{padding:13px}.manual-search-row{flex-direction:column}.manual-search-row button{height:45px}}
+
+.manual-open-search{width:100%;min-height:48px;padding:12px 16px;border:1px solid #ff7c84;border-radius:10px;background:linear-gradient(145deg,#f04a55,#b81727);color:#fff;font:inherit;font-weight:850;cursor:pointer}
+.manual-open-search:hover{filter:brightness(1.08)}
