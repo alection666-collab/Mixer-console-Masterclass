@@ -265,7 +265,7 @@ function render(){
   const manualUrl=activeConsole==='x32'?x32ManualUrl(current):ownerManualUrl(current);
   const manualLinks='<a class="action-link manual-open-link" href="'+manualBase+'" target="_blank" rel="noopener">Открыть полный PDF мануала ↗</a>'+(manualPage!==null?'<a class="secondary-link manual-open-link" href="'+manualUrl+'" target="_blank" rel="noopener">Открыть PDF сразу на нужной странице — стр. '+manualPage+' ↗</a>':'<span class="secondary-link">Для этой задачи номер страницы не подтверждён — открой общий PDF.</span>' )+extraX32Links;
 
-  const searchPanel='<section class="manual-search-box"><button type="button" class="manual-open-search" id="manualOpenSearch">Открыть мануал и включить поиск по тексту</button><div id="manualSearchTools" hidden><div class="manual-search-title">ПОИСК ПО ПОЛНОМУ ТЕКСТУ ОТКРЫТОГО МАНУАЛА</div><div class="manual-search-row"><input id="manualTextSearch" type="search" placeholder="Введи слово или фразу: например, Routing, DCA, +48V…" autocomplete="off"><button type="button" id="manualTextSearchBtn">Найти</button></div><div id="manualSearchStatus" class="manual-search-status">Теперь можно искать совпадения во всём тексте PDF.</div><div id="manualSearchResults" class="manual-search-results" aria-live="polite"></div></div></section>';
+  const searchPanel='<section class="manual-search-box"><button type="button" class="manual-open-search" id="manualOpenSearch">Открыть мануал с поиском</button><p class="manual-search-status">Мануал откроется во встроенном окне приложения. Поиск будет расположен над страницами PDF.</p></section>';
   p.innerHTML='<div class="panel-kicker">РУКОВОДСТВО И ПОШАГОВАЯ ИНСТРУКЦИЯ</div><h3>Как выполнить задачу</h3><p class="muted">Раздел руководства: <b>'+current.manual+'</b>. Ниже — последовательность действий.</p>'+searchPanel+sourceNote+'<ol>'+current.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol><div class="link-row">'+manualLinks+'</div><p class="note">Сверяй критичные настройки с руководством именно своей модели и версии прошивки. Перед изменением маршрутизации проверяй физические выходы и уровень системы.</p>';
  }else{
   const query=(activeConsole==='x32'?'Behringer X32 ':'Yamaha CL5 ')+current.video;
@@ -334,20 +334,32 @@ async function runManualTextSearch(){
  }catch(error){status.textContent=error.message||'Ошибка поиска по PDF.';}
  finally{button.disabled=false;}
 }
+// In-app PDF viewer: search controls stay visible above the opened manual.
+const manualViewerMarkup='<div class="manual-viewer" id="manualViewer" hidden><div class="manual-viewer-card"><div class="manual-viewer-top"><b>МАНУАЛ · CONSOLE IQ</b><button type="button" id="manualViewerClose" aria-label="Закрыть">✕</button></div><div class="manual-viewer-search"><div class="manual-search-title">ПОИСК ПО ТЕКСТУ МАНУАЛА</div><div class="manual-search-row"><input id="manualTextSearch" type="search" placeholder="Слово или фраза: Routing, DCA, +48V…" autocomplete="off"><button type="button" id="manualTextSearchBtn">Найти</button></div><div id="manualSearchStatus" class="manual-search-status">Введите запрос для поиска по всем страницам PDF.</div><div id="manualSearchResults" class="manual-search-results" aria-live="polite"></div></div><iframe id="manualPdfFrame" title="Руководство пользователя" src="about:blank"></iframe></div></div>';
+document.body.insertAdjacentHTML('beforeend',manualViewerMarkup);
+function showManualViewer(url){
+ const viewer=document.getElementById('manualViewer'),frame=document.getElementById('manualPdfFrame');
+ viewer.hidden=false;document.body.classList.add('manual-viewer-open');
+ frame.src=url||currentManualPath();
+ const status=document.getElementById('manualSearchStatus');
+ if(status)status.textContent='Введите запрос для поиска по всем страницам PDF.';
+}
+function closeManualViewer(){
+ document.getElementById('manualViewer').hidden=true;
+ document.getElementById('manualPdfFrame').src='about:blank';
+ document.body.classList.remove('manual-viewer-open');
+}
 document.addEventListener('click',event=>{
  const openSearch=event.target.closest('#manualOpenSearch');
  const manualLink=event.target.closest('.manual-open-link');
- if(openSearch||manualLink){
-  if(openSearch)window.open(currentManualPath(),'_blank','noopener');
-  const tools=document.getElementById('manualSearchTools');
-  if(tools){tools.hidden=false;const button=document.getElementById('manualOpenSearch');if(button)button.hidden=true;}
- }
+ if(openSearch){showManualViewer(currentManualPath());return;}
+ if(manualLink){event.preventDefault();showManualViewer(manualLink.href);return;}
+ if(event.target.closest('#manualViewerClose')){closeManualViewer();return;}
  if(event.target.closest('#manualTextSearchBtn')){runManualTextSearch();return;}
  const result=event.target.closest('.manual-search-result');
- if(result){window.open(currentManualPath()+'#page='+result.dataset.manualPage,'_blank','noopener');}
+ if(result){document.getElementById('manualPdfFrame').src=currentManualPath()+'#page='+result.dataset.manualPage;return;}
 });
 document.addEventListener('keydown',event=>{if(event.target&&event.target.id==='manualTextSearch'&&event.key==='Enter'){event.preventDefault();runManualTextSearch();}});
-
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 window.addEventListener('online',()=>$('#networkStatus').textContent='● Онлайн');
 window.addEventListener('offline',()=>$('#networkStatus').textContent='● Офлайн');
