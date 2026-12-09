@@ -264,10 +264,11 @@ function render(){
  if(mode==='manual'){
   const manualPage=activeConsole==='x32'?x32ManualPage(current):ownerPageForTask(current);
   const x32Ref=activeConsole==='x32'?X32_PAGES[current.id]:null;
+  const extraX32Links=activeConsole==='x32'&&x32Ref?x32Ref.pages.slice(1).map(page=>'<a class="secondary-link" href="'+x32ManualUrl({page})+'" target="_blank" rel="noopener">Открыть стр. '+page+' ↗</a>').join(''):'';
   const sourceNote=x32Ref?'<p class="note"><b>'+({confirmed:'Соответствует руководству',partial:'Частично подтверждается руководством',practice:'Практический алгоритм по нескольким разделам',not_documented:'Не описано в этом руководстве'}[x32Ref.status]||'Проверка источника')+'.</b> '+x32Ref.note+'</p>':'';
   const manualBase=activeConsole==='x32'?X32_MANUAL_URL:OWNER_MANUAL;
   const manualUrl=activeConsole==='x32'?x32ManualUrl(current):ownerManualUrl(current);
-  const manualLinks='<a class="action-link" href="'+manualBase+'" target="_blank" rel="noopener">Открыть полный PDF мануала ↗</a>'+(manualPage!==null?'<a class="secondary-link" href="'+manualUrl+'" target="_blank" rel="noopener">Открыть PDF сразу на нужной странице — стр. '+manualPage+' ↗</a>':'<span class="secondary-link">Для этой задачи номер страницы не подтверждён — открой общий PDF.</span>');
+  const manualLinks='<a class="action-link" href="'+manualBase+'" target="_blank" rel="noopener">Открыть полный PDF мануала ↗</a>'+(manualPage!==null?'<a class="secondary-link" href="'+manualUrl+'" target="_blank" rel="noopener">Открыть PDF сразу на нужной странице — стр. '+manualPage+' ↗</a>':'<span class="secondary-link">Для этой задачи номер страницы не подтверждён — открой общий PDF.</span>' )+extraX32Links;
 
   p.innerHTML='<div class="panel-kicker">РУКОВОДСТВО И ПОШАГОВАЯ ИНСТРУКЦИЯ</div><h3>Как выполнить задачу</h3><p class="muted">Раздел руководства: <b>'+current.manual+'</b>. Ниже — последовательность действий.</p>'+sourceNote+'<ol>'+current.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol><div class="link-row">'+manualLinks+'</div><p class="note">Сверяй критичные настройки с руководством именно своей модели и версии прошивки. Перед изменением маршрутизации проверяй физические выходы и уровень системы.</p>';
  }else{
