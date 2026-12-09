@@ -265,13 +265,81 @@ function render(){
   const manualUrl=activeConsole==='x32'?x32ManualUrl(current):ownerManualUrl(current);
   const manualLinks='<a class="action-link" href="'+manualBase+'" target="_blank" rel="noopener">Открыть полный PDF мануала ↗</a>'+(manualPage!==null?'<a class="secondary-link" href="'+manualUrl+'" target="_blank" rel="noopener">Открыть PDF сразу на нужной странице — стр. '+manualPage+' ↗</a>':'<span class="secondary-link">Для этой задачи номер страницы не подтверждён — открой общий PDF.</span>' )+extraX32Links;
 
-  p.innerHTML='<div class="panel-kicker">РУКОВОДСТВО И ПОШАГОВАЯ ИНСТРУКЦИЯ</div><h3>Как выполнить задачу</h3><p class="muted">Раздел руководства: <b>'+current.manual+'</b>. Ниже — последовательность действий.</p>'+sourceNote+'<ol>'+current.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol><div class="link-row">'+manualLinks+'</div><p class="note">Сверяй критичные настройки с руководством именно своей модели и версии прошивки. Перед изменением маршрутизации проверяй физические выходы и уровень системы.</p>';
+  const searchPanel='<section class="manual-search-box"><div class="manual-search-title">ПОИСК ПО ПОЛНОМУ ТЕКСТУ МАНУАЛА</div><div class="manual-search-row"><input id="manualTextSearch" type="search" placeholder="Введи слово или фразу: например, Routing, DCA, +48V…" autocomplete="off"><button type="button" id="manualTextSearchBtn">Найти</button></div><div id="manualSearchStatus" class="manual-search-status">Поиск выполняется по тексту всех страниц PDF. При первом запуске загрузка текста может занять несколько секунд.</div><div id="manualSearchResults" class="manual-search-results" aria-live="polite"></div></section>';
+  p.innerHTML='<div class="panel-kicker">РУКОВОДСТВО И ПОШАГОВАЯ ИНСТРУКЦИЯ</div><h3>Как выполнить задачу</h3><p class="muted">Раздел руководства: <b>'+current.manual+'</b>. Ниже — последовательность действий.</p>'+searchPanel+sourceNote+'<ol>'+current.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol><div class="link-row">'+manualLinks+'</div><p class="note">Сверяй критичные настройки с руководством именно своей модели и версии прошивки. Перед изменением маршрутизации проверяй физические выходы и уровень системы.</p>';
  }else{
   const query=(activeConsole==='x32'?'Behringer X32 ':'Yamaha CL5 ')+current.video;
   const q=encodeURIComponent(query);
   p.innerHTML='<div class="panel-kicker">ВИДЕОИНСТРУКЦИЯ</div><h3>Видео по выбранной задаче</h3><p>Ищи обучающие ролики на нескольких площадках. Запрос уже включает модель консоли и название задачи.</p><div class="video-card"><div class="play-icon">▶</div><div><b>'+current.name+'</b><small>Выбери видеоплощадку для поиска</small></div></div><div class="link-row video-sources"><a class="action-link" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+q+'">Искать на YouTube ↗</a><a class="action-link" target="_blank" rel="noopener" href="https://rutube.ru/search/?query='+q+'">Искать на RUTUBE ↗</a></div>'+ (activeConsole==='x32'?'<p class="note">Проверяй соответствие видео версии прошивки и модели семейства X32.</p>':'<p class="note">Официальные учебные материалы Yamaha по серии CL также доступны в разделе самообучения.</p><a class="secondary-link" target="_blank" rel="noopener" href="https://ru.yamaha.com/ru/find/virtual-ydacc/">Открыть обучение Yamaha Россия ↗</a>')+' ';
  }
 }
+
+/* ===== Full-text search inside the selected PDF manual ===== */
+let manualTextIndexPromise=null;
+function loadPdfJs(){
+ if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
+ if(window.__pdfJsLoading)return window.__pdfJsLoading;
+ window.__pdfJsLoading=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+  script.onload=()=>{if(!window.pdfjsLib){reject(new Error('PDF.js не загрузился'));return;}window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';resolve(window.pdfjsLib);};
+  script.onerror=()=>reject(new Error('Не удалось загрузить модуль поиска PDF. Проверь интернет-соединение.'));
+  document.head.appendChild(script);
+ });
+ return window.__pdfJsLoading;
+}
+function currentManualPath(){return activeConsole==='x32'?X32_MANUAL_URL:OWNER_MANUAL;}
+async function getManualTextIndex(){
+ const path=currentManualPath(),key='console-iq-pdf-index-v1:'+path;
+ if(manualTextIndexPromise)return manualTextIndexPromise;
+ manualTextIndexPromise=(async()=>{
+  try{const saved=localStorage.getItem(key);if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed)&&parsed.length)return parsed;}}catch(e){}
+  const pdfjs=await loadPdfJs();
+  const pdf=await pdfjs.getDocument({url:path}).promise;
+  const pages=[];
+  for(let n=1;n<=pdf.numPages;n++){
+   const page=await pdf.getPage(n),content=await page.getTextContent();
+   pages.push({page:n,text:content.items.map(item=>item.str).join(' ').replace(/\\s+/g,' ').trim()});
+   const status=document.getElementById('manualSearchStatus');
+   if(status)status.textContent='Подготовка поиска: обработано '+n+' из '+pdf.numPages+' страниц…';
+  }
+  try{localStorage.setItem(key,JSON.stringify(pages));}catch(e){}
+  return pages;
+ })().catch(error=>{manualTextIndexPromise=null;throw error;});
+ return manualTextIndexPromise;
+}
+function escapeManualHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+async function runManualTextSearch(){
+ const input=document.getElementById('manualTextSearch'),status=document.getElementById('manualSearchStatus'),results=document.getElementById('manualSearchResults');
+ if(!input||!status||!results)return;
+ const query=input.value.trim();
+ if(!query){status.textContent='Введи слово или фразу для поиска.';results.innerHTML='';return;}
+ const button=document.getElementById('manualTextSearchBtn');button.disabled=true;results.innerHTML='';
+ try{
+  status.textContent='Загружаю и индексирую текст мануала…';
+  const pages=await getManualTextIndex(),needle=query.toLocaleLowerCase('ru');
+  const matches=[];
+  for(const item of pages){
+   const text=item.text,lower=text.toLocaleLowerCase('ru');let at=0,count=0;
+   while((at=lower.indexOf(needle,at))!==-1&&count<8){
+    const start=Math.max(0,at-95),end=Math.min(text.length,at+query.length+145);
+    matches.push({page:item.page,snippet:(start?'…':'')+text.slice(start,end)+(end<text.length?'…':'')});
+    at+=Math.max(needle.length,1);count++;
+   }
+  }
+  if(!matches.length){status.textContent='Совпадений не найдено. Попробуй другое слово или более короткую фразу.';return;}
+  status.textContent='Найдено совпадений: '+matches.length+'. Нажми на результат, чтобы открыть соответствующую страницу PDF.';
+  results.innerHTML=matches.slice(0,80).map((m,i)=>'<button type="button" class="manual-search-result" data-manual-page="'+m.page+'"><b>Страница '+m.page+'</b><span>'+escapeManualHtml(m.snippet)+'</span></button>').join('');
+ }catch(error){status.textContent=error.message||'Ошибка поиска по PDF.';}
+ finally{button.disabled=false;}
+}
+document.addEventListener('click',event=>{
+ if(event.target.closest('#manualTextSearchBtn')){runManualTextSearch();return;}
+ const result=event.target.closest('.manual-search-result');
+ if(result){window.open(currentManualPath()+'#page='+result.dataset.manualPage,'_blank','noopener');}
+});
+document.addEventListener('keydown',event=>{if(event.target&&event.target.id==='manualTextSearch'&&event.key==='Enter'){event.preventDefault();runManualTextSearch();}});
+
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 window.addEventListener('online',()=>$('#networkStatus').textContent='● Онлайн');
 window.addEventListener('offline',()=>$('#networkStatus').textContent='● Офлайн');
