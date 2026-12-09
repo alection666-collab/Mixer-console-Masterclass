@@ -297,7 +297,7 @@ let manualPdfDocumentPromise=null,manualPdfDocumentPath='';
 async function getManualPdfDocument(path){
  if(manualPdfDocumentPath!==path){manualPdfDocumentPath=path;manualPdfDocumentPromise=null;}
  if(!manualPdfDocumentPromise){
-  manualPdfDocumentPromise=loadPdfJs().then(pdfjs=>pdfjs.getDocument({url:path}).promise).catch(error=>{manualPdfDocumentPromise=null;throw error;});
+  manualPdfDocumentPromise=loadPdfJs().then(pdfjs=>pdfjs.getDocument({url:path,disableRange:true,disableStream:true}).promise).catch(error=>{manualPdfDocumentPromise=null;throw error;});
  }
  return manualPdfDocumentPromise;
 }
