@@ -338,6 +338,7 @@ document.addEventListener('click',event=>{
  const openSearch=event.target.closest('#manualOpenSearch');
  const manualLink=event.target.closest('.manual-open-link');
  if(openSearch||manualLink){
+  if(openSearch)window.open(currentManualPath(),'_blank','noopener');
   const tools=document.getElementById('manualSearchTools');
   if(tools){tools.hidden=false;const button=document.getElementById('manualOpenSearch');if(button)button.hidden=true;}
  }
