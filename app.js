@@ -319,18 +319,16 @@ async function runManualTextSearch(){
  try{
   status.textContent='Загружаю и индексирую текст мануала…';
   const pages=await getManualTextIndex(),needle=query.toLocaleLowerCase('ru');
+  manualActiveQuery=query;
   const matches=[];
   for(const item of pages){
-   const text=item.text,lower=text.toLocaleLowerCase('ru');let at=0,count=0;
-   while((at=lower.indexOf(needle,at))!==-1&&count<8){
-    const start=Math.max(0,at-95),end=Math.min(text.length,at+query.length+145);
-    matches.push({page:item.page,snippet:(start?'…':'')+text.slice(start,end)+(end<text.length?'…':'')});
-    at+=Math.max(needle.length,1);count++;
-   }
+   const text=item.text,lower=text.toLocaleLowerCase('ru');let at=0,count=0,firstAt=-1;
+   while((at=lower.indexOf(needle,at))!==-1){if(firstAt<0)firstAt=at;count++;at+=Math.max(needle.length,1);}
+   if(firstAt>=0){const start=Math.max(0,firstAt-95),end=Math.min(text.length,firstAt+query.length+145);matches.push({page:item.page,count,snippet:(start?'…':'')+text.slice(start,end)+(end<text.length?'…':'')});}
   }
   if(!matches.length){status.textContent='Совпадений не найдено. Попробуй другое слово или более короткую фразу.';return;}
   status.textContent='Найдено совпадений: '+matches.length+'. Нажми на результат, чтобы открыть соответствующую страницу PDF.';
-  results.innerHTML=matches.slice(0,80).map((m,i)=>'<button type="button" class="manual-search-result" data-manual-page="'+m.page+'"><b>Страница '+m.page+'</b><span>'+escapeManualHtml(m.snippet)+'</span></button>').join('');
+  results.innerHTML=matches.slice(0,80).map((m,i)=>'<button type="button" class="manual-search-result" data-manual-page="'+m.page+'"><b>Страница '+m.page+' · '+m.count+' совп.</b><span>'+escapeManualHtml(m.snippet)+'</span></button>').join('');
  }catch(error){status.textContent=error.message||'Ошибка поиска по PDF.';}
  finally{button.disabled=false;}
 }
@@ -347,7 +345,7 @@ async function getManualPdfDocument(path){
  }
  return manualPdfDocumentPromise;
 }
-let manualPageObserver=null;
+let manualPageObserver=null,manualActiveQuery='';
 function showManualViewer(url){
  const viewer=document.getElementById('manualViewer');
  const path=(url||currentManualPath()).split('#')[0];
@@ -386,6 +384,26 @@ async function renderManualDocument(path,firstPage){
   status.textContent='Проверь подключение к интернету и доступность файла мануала.';
  }
 }
+async function applyManualHighlights(page,viewport,wrap,query){
+ const pdfjs=window.pdfjsLib,content=await page.getTextContent();
+ const normalized=query.toLocaleLowerCase('ru').replace(/ё/g,'е');
+ const tokens=normalized.split(/\s+/).filter(Boolean);
+ wrap.querySelectorAll('.manual-red-underline').forEach(node=>node.remove());
+ content.items.forEach(item=>{
+  if(!item.str||!item.str.trim())return;
+  const text=item.str.toLocaleLowerCase('ru').replace(/ё/g,'е');
+  const direct=text.indexOf(normalized);
+  let start=direct,end=direct>=0?direct+normalized.length:-1;
+  if(direct<0){if(!tokens.some(token=>text.includes(token)))return;start=0;end=item.str.length;}
+  const tx=pdfjs.Util.transform(viewport.transform,item.transform);
+  const fontHeight=Math.hypot(tx[2],tx[3]),fullWidth=item.width*viewport.scale;
+  const ratioStart=start/Math.max(item.str.length,1),ratioWidth=(end-start)/Math.max(item.str.length,1);
+  const line=document.createElement('div');line.className='manual-red-underline';
+  line.style.left=(tx[4]+fullWidth*ratioStart)+'px';
+  line.style.top=(tx[5]-fontHeight+fontHeight*.88)+'px';
+  line.style.width=Math.max(5,fullWidth*ratioWidth)+'px';wrap.appendChild(line);
+ });
+}
 async function renderManualPage(pdf,box){
  if(box.dataset.rendered==='1')return;
  box.dataset.rendered='1';
@@ -399,8 +417,12 @@ async function renderManualPage(pdf,box){
   const ratio=Math.min(window.devicePixelRatio||1,2);
   canvas.width=Math.floor(viewport.width*ratio);canvas.height=Math.floor(viewport.height*ratio);
   canvas.style.width=viewport.width+'px';canvas.style.height=viewport.height+'px';
-  box.querySelector('.manual-pdf-page-content').appendChild(canvas);
+  const pageContent=box.querySelector('.manual-pdf-page-content');
+  const canvasWrap=document.createElement('div');canvasWrap.className='manual-pdf-canvas-wrap';
+  canvasWrap.style.width=viewport.width+'px';canvasWrap.style.height=viewport.height+'px';
+  canvasWrap.appendChild(canvas);pageContent.appendChild(canvasWrap);
   await page.render({canvasContext:context,viewport, transform:ratio===1?null:[ratio,0,0,ratio,0,0]}).promise;
+  if(manualActiveQuery)await applyManualHighlights(page,viewport,canvasWrap,manualActiveQuery);
  }catch(error){box.querySelector('.manual-pdf-page-content').textContent='Не удалось отобразить страницу '+pageNumber;}
 }
 function closeManualViewer(){
@@ -419,7 +441,13 @@ document.addEventListener('click',event=>{
  const result=event.target.closest('.manual-search-result');
  if(result){
   const target=document.getElementById('manual-pdf-page-'+result.dataset.manualPage);
-  if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+  if(target){
+   document.querySelectorAll('.manual-search-result.is-active').forEach(node=>node.classList.remove('is-active'));
+   result.classList.add('is-active');
+   target.scrollIntoView({behavior:'smooth',block:'start'});
+   const content=target.querySelector('.manual-pdf-page-content');
+   if(content&&!content.querySelector('canvas'))getManualPdfDocument(currentManualPath()).then(pdf=>renderManualPage(pdf,target));
+  }
   return;
  }
 });
