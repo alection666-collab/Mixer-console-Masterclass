@@ -300,7 +300,7 @@ async function getManualTextIndex(){
   const pages=[];
   for(let n=1;n<=pdf.numPages;n++){
    const page=await pdf.getPage(n),content=await page.getTextContent();
-   pages.push({page:n,text:content.items.map(item=>item.str).join(' ').replace(/\\s+/g,' ').trim()});
+   pages.push({page:n,text:content.items.map(item=>item.str).join(' ').replace(/\s+/g,' ').trim()});
    const status=document.getElementById('manualSearchStatus');
    if(status)status.textContent='Подготовка поиска: обработано '+n+' из '+pdf.numPages+' страниц…';
   }
