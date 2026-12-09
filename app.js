@@ -265,8 +265,7 @@ function render(){
   const manualUrl=activeConsole==='x32'?x32ManualUrl(current):ownerManualUrl(current);
   const manualLinks='<a class="action-link manual-open-link" href="'+manualBase+'" target="_blank" rel="noopener">Открыть полный PDF мануала ↗</a>'+(manualPage!==null?'<a class="secondary-link manual-open-link" href="'+manualUrl+'" target="_blank" rel="noopener">Открыть PDF сразу на нужной странице — стр. '+manualPage+' ↗</a>':'<span class="secondary-link">Для этой задачи номер страницы не подтверждён — открой общий PDF.</span>' )+extraX32Links;
 
-  const manualViewerButton='<section class="manual-viewer-launch"><button type="button" class="manual-viewer-open-button" id="manualOpenSearch">Просмотреть мануал</button></section>';
-  p.innerHTML='<div class="panel-kicker">РУКОВОДСТВО И ПОШАГОВАЯ ИНСТРУКЦИЯ</div><h3>Как выполнить задачу</h3><p class="muted">Раздел руководства: <b>'+current.manual+'</b>. Ниже — последовательность действий.</p>'+manualViewerButton+sourceNote+'<ol>'+current.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol><div class="link-row">'+manualLinks+'</div><p class="note">Сверяй критичные настройки с руководством именно своей модели и версии прошивки. Перед изменением маршрутизации проверяй физические выходы и уровень системы.</p>';
+  p.innerHTML='<div class="panel-kicker">РУКОВОДСТВО И ПОШАГОВАЯ ИНСТРУКЦИЯ</div><h3>Как выполнить задачу</h3><p class="muted">Раздел руководства: <b>'+current.manual+'</b>. Ниже — последовательность действий.</p>'+sourceNote+'<ol>'+current.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol><div class="link-row">'+manualLinks+'</div><p class="note">Сверяй критичные настройки с руководством именно своей модели и версии прошивки. Перед изменением маршрутизации проверяй физические выходы и уровень системы.</p>';
  }else{
   const query=(activeConsole==='x32'?'Behringer X32 ':'Yamaha CL5 ')+current.video;
   const q=encodeURIComponent(query);
@@ -274,7 +273,7 @@ function render(){
  }
 }
 
-/* ===== Full-text search inside the selected PDF manual ===== */
+/* ===== Integrated PDF manual viewer ===== */
 let manualTextIndexPromise=null,manualTextIndexPath='';
 function loadPdfJs(){
  if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
@@ -283,7 +282,7 @@ function loadPdfJs(){
   const script=document.createElement('script');
   script.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
   script.onload=()=>{if(!window.pdfjsLib){reject(new Error('PDF.js не загрузился'));return;}window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';resolve(window.pdfjsLib);};
-  script.onerror=()=>reject(new Error('Не удалось загрузить модуль поиска PDF. Проверь интернет-соединение.'));
+  script.onerror=()=>reject(new Error('Не удалось загрузить модуль просмотра PDF. Проверь интернет-соединение.'));
   document.head.appendChild(script);
  });
  return window.__pdfJsLoading;
@@ -293,7 +292,7 @@ function escapeManualHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'
 const manualViewerMarkup='<div class="manual-viewer" id="manualViewer" hidden><div class="manual-viewer-card"><div class="manual-viewer-top"><b>МАНУАЛ · CONSOLE IQ</b><button type="button" id="manualViewerClose" aria-label="Закрыть">✕</button></div><div id="manualPdfScroll" class="manual-pdf-scroll" aria-label="Страницы руководства"></div></div></div>';
 document.body.insertAdjacentHTML('beforeend',manualViewerMarkup);
 
-// Integrated PDF.js manual viewer: search toolbar and PDF pages are one continuous view.
+// Integrated PDF.js manual viewer.
 let manualPdfDocumentPromise=null,manualPdfDocumentPath='';
 async function getManualPdfDocument(path){
  if(manualPdfDocumentPath!==path){manualPdfDocumentPath=path;manualPdfDocumentPromise=null;}
@@ -363,9 +362,7 @@ function closeManualViewer(){
  document.body.classList.remove('manual-viewer-open');
 }
 document.addEventListener('click',event=>{
- const openSearch=event.target.closest('#manualOpenSearch');
  const manualLink=event.target.closest('.manual-open-link');
- if(openSearch){showManualViewer(currentManualPath());return;}
  if(manualLink){event.preventDefault();showManualViewer(manualLink.href);return;}
  if(event.target.closest('#manualViewerClose')){closeManualViewer();return;}
 });
