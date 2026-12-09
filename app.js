@@ -275,7 +275,7 @@ function render(){
 }
 
 /* ===== Full-text search inside the selected PDF manual ===== */
-let manualTextIndexPromise=null;
+let manualTextIndexPromise=null,manualTextIndexPath='';
 function loadPdfJs(){
  if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
  if(window.__pdfJsLoading)return window.__pdfJsLoading;
@@ -291,6 +291,7 @@ function loadPdfJs(){
 function currentManualPath(){return activeConsole==='x32'?X32_MANUAL_URL:OWNER_MANUAL;}
 async function getManualTextIndex(){
  const path=currentManualPath(),key='console-iq-pdf-index-v1:'+path;
+ if(manualTextIndexPath!==path){manualTextIndexPath=path;manualTextIndexPromise=null;}
  if(manualTextIndexPromise)return manualTextIndexPromise;
  manualTextIndexPromise=(async()=>{
   try{const saved=localStorage.getItem(key);if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed)&&parsed.length)return parsed;}}catch(e){}
